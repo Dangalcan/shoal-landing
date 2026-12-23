@@ -41,6 +41,21 @@ const SCREENSHOTS = {
     dark: require('@/assets/screenshots/plugins-dark.webp'),
     label: 'The two bundled example plugins',
   },
+  migrate: {
+    light: require('@/assets/screenshots/migrate-light.webp'),
+    dark: require('@/assets/screenshots/migrate-dark.webp'),
+    label: 'A Nomad job converted to manifests, with what to read before applying them',
+  },
+  apply: {
+    light: require('@/assets/screenshots/apply-light.webp'),
+    dark: require('@/assets/screenshots/apply-dark.webp'),
+    label: 'Applying a manifest into a namespace chosen in the dialog',
+  },
+  logs: {
+    light: require('@/assets/screenshots/app-logs-light.webp'),
+    dark: require('@/assets/screenshots/app-logs-dark.webp'),
+    label: 'The log of the app itself, filtered by text',
+  },
 } as const;
 
 const FEATURES = [
@@ -67,12 +82,12 @@ const FEATURES = [
   {
     icon: 'file-code-outline',
     title: 'Manifest library',
-    text: 'Write and organise YAML manifests in folders, start from templates, and apply them to the active cluster in one click.',
+    text: 'Write and organise YAML manifests in folders, start from templates, and apply them as written or into a namespace you choose.',
   },
   {
     icon: 'swap-horizontal',
-    title: 'Compose migration',
-    text: 'Turn a Docker Compose file into Kubernetes manifests with kompose. They land in your manifest library, ready to review and apply.',
+    title: 'Migration',
+    text: 'Turn a Docker Compose file (with kompose) or Nomad jobs (beta) into Kubernetes manifests, with a list of what to check. They land in your manifest library, ready to review and apply.',
   },
 ] as const;
 
@@ -212,6 +227,9 @@ export default function HomeScreen() {
           <View style={styles.gridShot}>{shot('details')}</View>
           <View style={styles.gridShot}>{shot('manifests')}</View>
           <View style={styles.gridShot}>{shot('plugins')}</View>
+          <View style={styles.gridShot}>{shot('migrate')}</View>
+          <View style={styles.gridShot}>{shot('apply')}</View>
+          <View style={styles.gridShot}>{shot('logs')}</View>
         </View>
       </Section>
 
