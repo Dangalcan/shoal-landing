@@ -699,15 +699,43 @@ h1 .line > span {
   white-space: nowrap;
 }
 
+/*
+ * A wave made of three motions: along, up and down, and the tilt that goes
+ * with it. An offset-path says the same in one line, but Safari on a Mac may
+ * leave the words in a heap at its start. Where each one stands without any
+ * motion is set too, so that they are always spread out.
+ */
 .kinds span {
+  --t: 96s;
   position: absolute;
   left: 0;
-  top: 0;
-  offset-path: path('M2600 70 C2400 10 2200 130 2000 70 S1600 10 1400 70 S1000 130 800 70 S400 10 200 70 S-200 130 -400 70 S-800 10 -1000 70');
-  offset-rotate: auto 180deg;
-  animation: swim-by 96s linear infinite;
-  animation-delay: calc(var(--at) * -96s);
+  top: 52px;
+  translate: calc(2600px - var(--at) * 3600px) 0;
+  transform: translate(-50%, 0);
+  animation:
+    swim-past var(--t) linear infinite,
+    bob calc(var(--t) / 8) cubic-bezier(0.37, 0, 0.63, 1) infinite alternate,
+    tilt calc(var(--t) / 8) cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  animation-delay:
+    calc(var(--at) * -1 * var(--t)),
+    calc(var(--at) * -1 * var(--t)),
+    calc(var(--at) * -1 * var(--t) - var(--t) / 16);
   animation-play-state: var(--play);
+}
+
+@keyframes swim-past {
+  from { translate: 2600px 0; }
+  to { translate: -1000px 0; }
+}
+
+@keyframes bob {
+  from { transform: translate(-50%, -38px); }
+  to { transform: translate(-50%, 38px); }
+}
+
+@keyframes tilt {
+  from { rotate: 14deg; }
+  to { rotate: -14deg; }
 }
 
 .lane-of-words:nth-child(2) {
@@ -716,8 +744,7 @@ h1 .line > span {
 }
 
 .lane-of-words:nth-child(2) span {
-  animation-duration: 124s;
-  animation-delay: calc(var(--at) * -124s);
+  --t: 124s;
 }
 
 .lane-of-words:nth-child(3) {
@@ -726,8 +753,7 @@ h1 .line > span {
 }
 
 .lane-of-words:nth-child(3) span {
-  animation-duration: 80s;
-  animation-delay: calc(var(--at) * -80s);
+  --t: 80s;
 }
 
 .kinds .shown {
@@ -1470,7 +1496,9 @@ h1 .line > span {
   }
 
   .kinds .lane-of-words { display: contents; }
-  .kinds span { position: static; offset-path: none; }
+  .kinds span { position: static; transform: none; }
+  /* On its own: beside transform: none, the minifier drops it as repeated. */
+  .kinds .lane-of-words > span { translate: none; }
 
   .through { offset-distance: calc(var(--i) * 11% + 4%); }
   .two { left: 44%; }

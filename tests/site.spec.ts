@@ -148,21 +148,21 @@ test('there are as many fish as replicas', async ({ page }) => {
   await expect.poll(fish).toBe(5);
 });
 
-test('the fish swim, and the switch stops them', async ({ page }) => {
-  await page.goto('/');
-  const swimmers = ['.lane .fish', '.lane-of-words span', '.through', '.sweep', '.resident'];
-  for (const selector of swimmers) {
+for (const [name, selector] of [
+  ['the shoal', '.lane .fish'],
+  ['the kinds of resource', '.lane-of-words span'],
+  ['the fish in the pipe', '.through'],
+  ['the plugins', '.resident'],
+]) {
+  test(`${name}: swims until the switch stops it`, async ({ page }) => {
+    await page.goto('/');
+    // A word may be outside the window, so its band is what has to be in it.
     await show(page, selector === '.lane-of-words span' ? '.kinds' : selector);
-    if (selector === '.sweep') continue; // It turns on the spot.
-    await expect.poll(() => drift(page, selector), { message: `${selector} moves` }).toBeGreaterThan(0.5);
-  }
-
-  await page.locator('.still').click();
-  for (const selector of swimmers) {
-    await show(page, selector === '.lane-of-words span' ? '.kinds' : selector);
-    await expect.poll(() => drift(page, selector), { message: `${selector} stops` }).toBeLessThan(0.1);
-  }
-});
+    await expect.poll(() => drift(page, selector)).toBeGreaterThan(0.5);
+    await page.locator('.still').click();
+    await expect.poll(() => drift(page, selector)).toBeLessThan(0.1);
+  });
+}
 
 test('a recording plays while it is on screen', async ({ page }) => {
   await page.goto('/');
@@ -215,6 +215,13 @@ test.describe('with reduced motion', () => {
     expect(await page.locator('video').evaluateAll((all) => all.every((v) => (v as HTMLVideoElement).paused))).toBe(true);
     await expect(page.locator('.kinds span')).toHaveCount(44);
     await expect(page.locator('.kinds span').last()).toBeVisible();
+    const overlaps = await page.locator('.kinds span').evaluateAll((words) => {
+      const boxes = words.map((word) => word.getBoundingClientRect());
+      return boxes.filter((a, i) =>
+        boxes.some((b, j) => j > i && a.left < b.right && b.left < a.right && a.top < b.bottom - 2 && b.top < a.bottom - 2),
+      ).length;
+    });
+    expect(overlaps, 'words on top of each other').toBe(0);
     await expect(page.locator('.still')).toBeHidden();
   });
 });
