@@ -1,0 +1,1459 @@
+/*
+ * The page is a dive. It starts in the turquoise of the app icon, gets one
+ * step deeper with every section, as the bands of a nautical chart do, and
+ * ends on the sand. Colours, type and motion all come from here.
+ */
+:root {
+  color-scheme: light dark;
+  --navy: #0b2233;
+  --foam: #eefcf8;
+  --teal: #2dd4bf;
+  --gold: #fcd34d;
+
+  --w0: #2dd4bf;
+  --w1: #22c3b0;
+  --w2: #18ac9d;
+  --w3: #0f7772;
+  --w4: #0d666a;
+  --w5: #0c5460;
+  --w6: #0b4353;
+  --w7: #0b3344;
+  --w8: #0b2233;
+  --sand: #fcd34d;
+
+  --shallow-ink: var(--navy);
+  --far-fish: #14988b;
+  --near-fish: var(--navy);
+  --play: running;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --w0: #10626c;
+    --w1: #0e5560;
+    --w2: #0c4955;
+    --w3: #0b3e4b;
+    --w4: #093440;
+    --w5: #082b38;
+    --w6: #072430;
+    --w7: #061d28;
+    --w8: #051620;
+    --sand: #e8bd3c;
+    --shallow-ink: var(--foam);
+    --far-fish: #1b8f86;
+    --near-fish: var(--teal);
+  }
+}
+
+:root:has(#still:checked) {
+  --play: paused;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--w0);
+  color: var(--shallow-ink);
+  font: 400 1.0625rem/1.6 Archivo, 'Segoe UI', system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+p,
+figure,
+fieldset,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2 {
+  font-weight: 800;
+  font-stretch: 118%;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(1.9rem, 1.2rem + 2.7vw, 3.5rem);
+}
+
+h3 {
+  font-size: 1.35rem;
+  font-weight: 750;
+  font-stretch: 108%;
+  line-height: 1.2;
+}
+
+p {
+  max-width: 34em;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-thickness: 0.18em;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+code {
+  font: 500 0.9rem/1.5 ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+}
+
+img,
+video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.fish {
+  width: 42px;
+  height: 18px;
+  overflow: visible;
+  fill: currentColor;
+}
+
+.gold {
+  color: var(--gold);
+  fill: var(--gold);
+}
+
+.wrap {
+  position: relative;
+  width: min(1280px, 100% - 2 * clamp(20px, 5vw, 72px));
+  margin-inline: auto;
+}
+
+.words > * + * {
+  margin-top: 1.1em;
+}
+
+.words > h2 + p {
+  margin-top: 1.4rem;
+}
+
+.lead {
+  font-size: clamp(1.1rem, 1rem + 0.45vw, 1.35rem);
+  line-height: 1.5;
+}
+
+.small {
+  font-size: 0.95rem;
+}
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -80px;
+  z-index: 20;
+  padding: 10px 16px;
+  background: var(--navy);
+  color: var(--foam);
+}
+
+.skip:focus {
+  top: 12px;
+}
+
+.for-readers {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- Header ---------- */
+
+.top {
+  position: absolute;
+  z-index: 10;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px clamp(20px, 5vw, 72px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.45rem;
+  font-weight: 800;
+  font-stretch: 118%;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.brand .mark {
+  width: 42px;
+  fill: currentColor;
+  transition: rotate 0.9s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.brand:hover .mark {
+  rotate: 120deg;
+}
+
+.top nav {
+  display: flex;
+  gap: clamp(14px, 2.6vw, 34px);
+  font-weight: 600;
+}
+
+.top nav a {
+  padding-block: 10px;
+  text-decoration-color: transparent;
+}
+
+.top nav a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ---------- Depths ---------- */
+
+.depth {
+  position: relative;
+  background: var(--w);
+  padding-block: clamp(72px, 7.5vw, 116px) clamp(170px, 15vw, 226px);
+}
+
+.d-0 { --w: var(--w0); }
+.d-1 { --w: var(--w1); --p: var(--w0); }
+.d-2 { --w: var(--w2); --p: var(--w1); }
+.d-3 { --w: var(--w3); --p: var(--w2); }
+.d-4 { --w: var(--w4); --p: var(--w3); }
+.d-5 { --w: var(--w5); --p: var(--w4); }
+.d-6 { --w: var(--w6); --p: var(--w5); }
+.d-7 { --w: var(--w7); --p: var(--w6); }
+.d-8 { --w: var(--w8); --p: var(--w7); }
+.d-sand { --w: var(--sand); --p: var(--w8); }
+
+.d-3,
+.d-4,
+.d-5,
+.d-6,
+.d-7,
+.d-8 {
+  color: var(--foam);
+}
+
+.d-sand {
+  color: var(--navy);
+}
+
+.edge {
+  position: absolute;
+  inset: auto 0 calc(100% - 1px);
+  height: 150px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.edge svg {
+  position: absolute;
+  left: -8%;
+  bottom: 0;
+  width: 116%;
+}
+
+.edge svg:nth-child(1) { fill: color-mix(in oklab, var(--p) 68%, var(--w)); }
+.edge svg:nth-child(2) { fill: color-mix(in oklab, var(--p) 34%, var(--w)); }
+.edge svg:nth-child(3) { fill: var(--w); }
+
+/* Water and sand do not mix into a colour of either: this is wet sand. */
+.d-sand .edge svg:nth-child(1) { fill: #7a6438; }
+.d-sand .edge svg:nth-child(2) { fill: #c4983d; }
+
+/* ---------- Windows with the real app in them ---------- */
+
+.window {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #0f172a;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.1),
+    0 2px 4px rgb(5 20 32 / 0.3),
+    0 34px 60px -18px rgb(5 20 32 / 0.6);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: center;
+}
+
+.split.flip {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+.wrap + .wrap {
+  margin-top: clamp(64px, 9vw, 130px);
+}
+
+/* ---------- Buttons ---------- */
+
+.button {
+  --bg: var(--navy);
+  --fg: var(--foam);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  padding: 0 26px 0 20px;
+  overflow: hidden;
+  border-radius: 27px;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-stretch: 106%;
+  text-decoration: none;
+  transition: translate 0.2s, box-shadow 0.2s;
+}
+
+.button:hover {
+  translate: 0 -2px;
+  box-shadow: 0 10px 20px -8px rgb(5 20 32 / 0.6);
+}
+
+.button:active {
+  translate: 0 0;
+}
+
+.button .fish {
+  width: 34px;
+  height: 15px;
+}
+
+.button:hover .fish {
+  animation: dart 0.75s cubic-bezier(0.5, 0, 0.3, 1);
+}
+
+@keyframes dart {
+  45% { translate: 260px 0; }
+  45.1% { translate: -80px 0; }
+}
+
+.button.quiet {
+  padding-inline: 24px;
+  background: none;
+  color: inherit;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  min-height: min(100svh, 960px);
+  display: grid;
+  align-items: center;
+  overflow: clip;
+  padding-block: 110px 190px;
+}
+
+.hero > .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: center;
+}
+
+.hero .words {
+  position: relative;
+  z-index: 3;
+}
+
+h1 {
+  font-size: clamp(2.7rem, 6.1vw, 5.7rem);
+  line-height: 0.95;
+}
+
+h1 .line {
+  display: block;
+  white-space: pre;
+}
+
+h1 .line > span {
+  display: inline-block;
+  white-space: pre;
+  animation: swell 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+/* Each letter takes a breath: it comes up narrow and fills out. */
+@keyframes swell {
+  from {
+    font-stretch: 62%;
+    font-weight: 300;
+    translate: 0 0.45em;
+    opacity: 0;
+  }
+  60% {
+    font-stretch: 125%;
+  }
+}
+
+.hero .lead {
+  max-width: 25em;
+}
+
+.isobaths {
+  position: absolute;
+  left: 68%;
+  top: 46%;
+  width: 2100px;
+  overflow: visible;
+  translate: -50% -50%;
+  fill: none;
+  stroke: var(--shallow-ink);
+  stroke-width: 1.6;
+  opacity: 0.16;
+}
+
+.stage {
+  position: relative;
+  width: 760px;
+  max-width: none;
+  perspective: 1500px;
+}
+
+.stage .window {
+  z-index: 2;
+  rotate: y -15deg;
+  transform: rotateX(5deg);
+  transition: rotate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: surface 1.5s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.stage:hover .window {
+  rotate: y -4deg;
+  transform: none;
+}
+
+@keyframes surface {
+  from {
+    translate: 0 160px;
+    rotate: y -38deg;
+    opacity: 0;
+  }
+}
+
+.shoal {
+  position: absolute;
+  inset: 0;
+  perspective: 2200px;
+  pointer-events: none;
+}
+
+.shoal.back {
+  color: var(--far-fish);
+  clip-path: inset(-1200px -1200px 50%);
+}
+
+.shoal.front {
+  z-index: 3;
+  color: var(--near-fish);
+  stroke: var(--w0);
+  stroke-width: 1.6;
+  paint-order: stroke;
+  clip-path: inset(50% -1200px -1200px);
+}
+
+.plane {
+  position: absolute;
+  left: 55%;
+  top: 50%;
+  transform-style: preserve-3d;
+  transform: scale(var(--fit, 1)) rotateY(-8deg) rotateX(53deg);
+}
+
+.lane {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  animation: circle var(--s) linear infinite;
+  animation-play-state: var(--play);
+}
+
+@keyframes circle {
+  to { rotate: 1turn; }
+}
+
+.lane .fish {
+  position: absolute;
+  left: -21px;
+  top: -9px;
+  /* A layer for each fish: the lanes as layers are screens of empty water. */
+  will-change: transform;
+  transform: rotate(var(--a)) translateX(var(--r)) rotate(90deg) scale(var(--k));
+  animation: gather 2.6s calc(0.2s + var(--d)) cubic-bezier(0.16, 0.8, 0.24, 1) backwards;
+}
+
+@keyframes gather {
+  from {
+    transform: rotate(calc(var(--a) - 80deg)) translateX(calc(var(--r) * 3.4)) rotate(130deg) scale(var(--k));
+  }
+}
+
+/* ---------- Replicas ---------- */
+
+.scale > .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: center;
+}
+
+.definition {
+  max-width: 25em;
+  padding-top: 1.1em;
+  border-top: 2px solid;
+  font-size: 0.98rem;
+}
+
+.definition dfn {
+  font-style: normal;
+  font-weight: 800;
+  font-stretch: 118%;
+}
+
+.replicas fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+}
+
+.replicas legend {
+  float: left;
+  margin-right: 14px;
+  padding: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.replicas label {
+  position: relative;
+  cursor: pointer;
+}
+
+.replicas input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.replicas label span {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  height: 52px;
+  border-radius: 26px;
+  box-shadow: inset 0 0 0 2px currentColor;
+  font-size: 1.15rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.2s, color 0.2s, scale 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.replicas label:hover span {
+  scale: 1.07;
+}
+
+.replicas input:checked + span {
+  background: var(--shallow-ink);
+  color: var(--w1);
+  scale: 1.12;
+}
+
+.replicas input:focus-visible + span {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+.school {
+  position: relative;
+  height: clamp(280px, 34vw, 460px);
+  margin-top: 18px;
+  color: var(--near-fish);
+}
+
+/* Off: sink out of sight where it is, then wait off to the left. */
+.pod {
+  position: absolute;
+  width: 124px;
+  margin: -27px 0 0 -62px;
+  opacity: 0;
+  translate: -110vw 6vw;
+  transition: opacity 0.3s, translate 0s 0.35s;
+}
+
+.pod .fish {
+  width: 124px;
+  height: 53px;
+  scale: var(--k);
+  animation: hover-in-place var(--w) ease-in-out infinite alternate;
+  animation-play-state: var(--play);
+}
+
+.pod .gold {
+  width: 150px;
+  height: 64px;
+}
+
+.pod .fish use {
+  transform-origin: 80% 50%;
+  animation: wag 0.42s ease-in-out infinite alternate;
+  animation-duration: calc(var(--w) / 7);
+  animation-play-state: var(--play);
+}
+
+@keyframes hover-in-place {
+  from { translate: -9px 5px; rotate: 2.5deg; }
+  to { translate: 9px -6px; rotate: -2.5deg; }
+}
+
+@keyframes wag {
+  from { transform: skewY(-7deg); }
+  to { transform: skewY(7deg); }
+}
+
+.replicas:has(#replicas-1:checked) .pod:nth-child(-n + 1),
+.replicas:has(#replicas-3:checked) .pod:nth-child(-n + 3),
+.replicas:has(#replicas-5:checked) .pod:nth-child(-n + 5),
+.replicas:has(#replicas-12:checked) .pod:nth-child(-n + 12),
+.replicas:has(#replicas-24:checked) .pod {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.2s calc(var(--i) * 34ms),
+    translate 1.25s calc(var(--i) * 34ms) cubic-bezier(0.14, 0.86, 0.24, 1.04);
+}
+
+/* ---------- Kinds of resource ---------- */
+
+.resources {
+  overflow-x: clip;
+}
+
+.kinds {
+  position: relative;
+  left: 50%;
+  width: 1600px;
+  height: 300px;
+  margin: clamp(40px, 6vw, 84px) 0 -60px -800px;
+  font-size: 1.45rem;
+  white-space: nowrap;
+}
+
+.kinds span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  offset-path: path('M2600 70 C2400 10 2200 130 2000 70 S1600 10 1400 70 S1000 130 800 70 S400 10 200 70 S-200 130 -400 70 S-800 10 -1000 70');
+  offset-rotate: auto 180deg;
+  animation: swim-by 96s linear infinite;
+  animation-delay: calc(var(--at) * -96s);
+  animation-play-state: var(--play);
+}
+
+.lane-of-words:nth-child(2) {
+  position: relative;
+  top: 84px;
+}
+
+.lane-of-words:nth-child(2) span {
+  animation-duration: 124s;
+  animation-delay: calc(var(--at) * -124s);
+}
+
+.lane-of-words:nth-child(3) {
+  position: relative;
+  top: 168px;
+}
+
+.lane-of-words:nth-child(3) span {
+  animation-duration: 80s;
+  animation-delay: calc(var(--at) * -80s);
+}
+
+.kinds .shown {
+  font-weight: 850;
+  font-stretch: 118%;
+}
+
+@keyframes swim-by {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+
+/* ---------- Logs and terminal ---------- */
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+  gap: clamp(28px, 4vw, 64px);
+}
+
+.pair > :nth-child(2) {
+  margin-top: clamp(0px, 11vw, 150px);
+}
+
+.pair h2 {
+  margin-top: 1.9rem;
+  font-size: clamp(1.7rem, 1.2rem + 1.7vw, 2.6rem);
+}
+
+.pair p {
+  margin-top: 1rem;
+}
+
+/* ---------- Port forward ---------- */
+
+.ports {
+  overflow-x: clip;
+}
+
+.ports .words h2 {
+  font-size: clamp(2.2rem, 1rem + 5.2vw, 5.4rem);
+}
+
+.pipe {
+  position: relative;
+  margin-top: clamp(0px, 2vw, 30px);
+}
+
+.pipe svg {
+  position: relative;
+  left: 50%;
+  display: block;
+  width: max(100%, 860px);
+  translate: -50% 0;
+  overflow: visible;
+}
+
+.pipe path {
+  fill: none;
+}
+
+.outside {
+  stroke: color-mix(in oklab, var(--w4) 55%, var(--foam));
+  stroke-width: 98;
+}
+
+.inside {
+  stroke: color-mix(in oklab, var(--w4) 72%, #04131d);
+  stroke-width: 82;
+}
+
+.shine {
+  stroke: rgb(255 255 255 / 0.14);
+  stroke-width: 9;
+}
+
+.collar {
+  fill: var(--gold);
+}
+
+.through {
+  fill: var(--teal);
+  offset-path: path('M-60 210 H330 C520 210 500 90 690 90 S880 210 1070 210 H1660');
+  animation: swim-by 9s linear infinite;
+  animation-delay: calc(var(--i) * -1s);
+  animation-play-state: var(--play);
+}
+
+.through.gold {
+  fill: var(--gold);
+}
+
+.pipe p {
+  position: absolute;
+  max-width: 14em;
+  line-height: 1.35;
+}
+
+.pipe b {
+  display: block;
+  font-size: clamp(1.15rem, 0.9rem + 1vw, 1.7rem);
+  font-weight: 750;
+  font-stretch: 108%;
+}
+
+.pipe .from {
+  left: max(5vw, 20px);
+  top: 6%;
+}
+
+.pipe .to {
+  right: max(5vw, 20px);
+  top: 6%;
+  text-align: right;
+}
+
+/* ---------- Sonar ---------- */
+
+.sonar {
+  position: relative;
+  width: min(100%, 540px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--line) 0 0) center / 1px 100% no-repeat,
+    linear-gradient(var(--line) 0 0) center / 100% 1px no-repeat,
+    repeating-radial-gradient(circle, transparent 0 16.4%, var(--line) 16.5% 16.8%),
+    color-mix(in oklab, var(--w6) 55%, #04131d);
+  --line: rgb(45 212 191 / 0.3);
+  box-shadow:
+    0 0 0 12px color-mix(in oklab, var(--w6) 70%, var(--foam)),
+    0 0 0 14px var(--navy);
+}
+
+.sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 68%, rgb(45 212 191 / 0.62) 100%);
+  animation: circle 6s linear infinite;
+  animation-play-state: var(--play);
+}
+
+.blip {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  white-space: nowrap;
+  translate: -9px -50%;
+}
+
+.blip::before {
+  content: '';
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+/* The dots light up as the beam goes over them, at 60 and at 215 degrees. */
+.clusters { left: 66%; top: 41%; animation: ping 6s -5s linear infinite; }
+.github { left: 32%; top: 76%; animation: ping 6s -2.42s linear infinite; }
+.blip { animation-play-state: var(--play); }
+
+@keyframes ping {
+  0% { opacity: 1; }
+  80% { opacity: 0.5; }
+  99% { opacity: 0.45; }
+  100% { opacity: 1; }
+}
+
+/* ---------- Plugins ---------- */
+
+.tank ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 4px;
+  padding: 0 12px;
+  list-style: none;
+}
+
+/* Hatches in the lid. An open one is lifted off the glass. */
+.tank li {
+  padding: 5px 8px 6px;
+  border-radius: 7px 7px 0 0;
+  background: color-mix(in oklab, var(--w7) 72%, var(--foam));
+  color: color-mix(in oklab, var(--w7) 10%, var(--foam));
+  font: 500 0.8rem/1.6 ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+  text-decoration: line-through;
+}
+
+.tank li.open {
+  translate: 0 -12px;
+  rotate: -3deg;
+  background: var(--gold);
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.water {
+  position: relative;
+  height: clamp(270px, 28vw, 390px);
+  overflow: hidden;
+  border: 9px solid color-mix(in oklab, var(--w7) 60%, var(--foam));
+  border-radius: 6px 6px 26px 26px;
+  background:
+    linear-gradient(115deg, transparent 8%, rgb(255 255 255 / 0.13) 8.2% 15%, transparent 15.2% 18%, rgb(255 255 255 / 0.08) 18.2% 20%, transparent 20.2%),
+    linear-gradient(transparent 13%, #1fb5a6 13% 14%, #0f7d77 14%);
+}
+
+.resident {
+  position: absolute;
+  left: 6%;
+  width: max-content;
+  color: var(--navy);
+  animation: patrol 17s ease-in-out infinite;
+  animation-play-state: var(--play);
+}
+
+.resident .fish {
+  display: block;
+  width: 142px;
+  height: 61px;
+  animation: turn 17s linear infinite;
+  animation-play-state: var(--play);
+}
+
+.resident span {
+  display: block;
+  margin-top: 4px;
+  color: #fff;
+  font-weight: 700;
+}
+
+.one { top: 25%; }
+.two { top: 60%; }
+.two,
+.two .fish { animation-duration: 23s; animation-delay: -9s; }
+
+@keyframes patrol {
+  0%, 4% { transform: translateX(0); }
+  48%, 54% { transform: translateX(clamp(90px, 23vw, 400px)); }
+  98%, 100% { transform: translateX(0); }
+}
+
+@keyframes turn {
+  0%, 48% { transform: scaleX(1); }
+  52%, 97% { transform: scaleX(-1); }
+  100% { transform: scaleX(1); }
+}
+
+.water i {
+  position: absolute;
+  bottom: -20px;
+  left: 78%;
+  width: 13px;
+  height: 13px;
+  border: 2px solid rgb(255 255 255 / 0.65);
+  border-radius: 50%;
+  animation: rise 5.2s linear infinite;
+  animation-play-state: var(--play);
+}
+
+.water i:nth-of-type(2) { left: 80.5%; scale: 0.6; animation-delay: -1.3s; animation-duration: 6.4s; }
+.water i:nth-of-type(3) { left: 77%; scale: 0.75; animation-delay: -2.6s; }
+.water i:nth-of-type(4) { left: 82%; scale: 1.2; animation-delay: -3.7s; animation-duration: 4.6s; }
+.water i:nth-of-type(5) { left: 79%; scale: 0.5; animation-delay: -4.4s; }
+
+@keyframes rise {
+  to { transform: translate(14px, clamp(-350px, -25vw, -240px)); }
+}
+
+/* ---------- The shoal becomes the icon ---------- */
+
+.gather {
+  display: grid;
+  place-items: center;
+  overflow-x: clip;
+  padding-block: 60px 230px;
+}
+
+.gather .mark {
+  width: min(74vw, 460px);
+  overflow: visible;
+  fill: var(--teal);
+}
+
+.gather .mark .gold {
+  fill: var(--gold);
+}
+
+/* ---------- Download ---------- */
+
+.download {
+  padding-bottom: clamp(56px, 7vw, 100px);
+}
+
+.download h2 {
+  font-size: clamp(2.6rem, 1rem + 6.4vw, 6.4rem);
+}
+
+.download .lead {
+  margin-top: 1.1rem;
+}
+
+.systems {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(36px, 6vw, 96px);
+  margin-top: clamp(36px, 5vw, 64px);
+}
+
+.systems h3 {
+  margin-bottom: 1.1rem;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
+}
+
+.systems p {
+  margin-block: 0.9rem 1.2rem;
+}
+
+.command {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 8px 8px 8px 18px;
+  min-height: 52px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: var(--foam);
+}
+
+.command code {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.command button {
+  min-width: 76px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--teal);
+  color: var(--navy);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.command button:hover {
+  background: var(--foam);
+}
+
+.notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 56px);
+  margin-top: clamp(44px, 6vw, 80px);
+  padding-top: 26px;
+  border-top: 3px solid;
+}
+
+.note p {
+  margin-top: 0.6rem;
+}
+
+/* ---------- Footer ---------- */
+
+.foot {
+  position: relative;
+  padding-block: 44px 96px;
+  background: var(--navy);
+  color: var(--foam);
+  font-size: 0.98rem;
+}
+
+.foot .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px 48px;
+}
+
+.foot .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  max-width: none;
+}
+
+.foot .legal {
+  max-width: 46em;
+  color: #a9c2c8;
+  font-size: 0.9rem;
+}
+
+/* ---------- The switch that stops everything ---------- */
+
+.still {
+  position: fixed;
+  z-index: 10;
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding-inline: 10px;
+  border-radius: 22px;
+  background: var(--navy);
+  color: var(--foam);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22);
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.still input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.still:has(:focus-visible) {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.still .fish {
+  width: 24px;
+  height: 10px;
+  fill: var(--teal);
+}
+
+/* The label unfolds when somebody goes for it. */
+.still span {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width 0.35s, opacity 0.25s, margin 0.35s;
+}
+
+.still:hover span,
+.still:has(:focus-visible) span {
+  max-width: 140px;
+  margin-left: 9px;
+  opacity: 1;
+}
+
+.still .on,
+.still :checked ~ .off {
+  display: none;
+}
+
+.still :checked ~ .on {
+  display: inline;
+}
+
+.still:has(:checked) .fish {
+  rotate: 180deg;
+  fill: #8aa3ab;
+}
+
+.diver {
+  display: none;
+}
+
+/* ---------- Plugin developers ---------- */
+
+.guide-top {
+  overflow-x: clip;
+  padding-top: 150px;
+}
+
+.guide-top h1 {
+  font-size: clamp(2.6rem, 1.2rem + 5vw, 5rem);
+}
+
+.sheet {
+  position: relative;
+  rotate: 1.6deg;
+  padding: 22px clamp(18px, 2.6vw, 34px) 30px;
+  border-radius: 14px;
+  background: var(--navy);
+  color: var(--foam);
+  box-shadow: 0 34px 60px -18px rgb(5 20 32 / 0.6);
+}
+
+.sheet figcaption {
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.sheet pre {
+  margin: 0;
+  overflow-x: auto;
+}
+
+.sheet .fish {
+  position: absolute;
+  right: -34px;
+  bottom: -26px;
+  width: 150px;
+  height: 64px;
+  animation: hover-in-place 2.8s ease-in-out infinite alternate;
+  animation-play-state: var(--play);
+}
+
+.permissions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 0 clamp(28px, 5vw, 80px);
+  margin: clamp(32px, 5vw, 60px) 0 0;
+}
+
+.permissions div {
+  padding-block: 18px 20px;
+  border-top: 2px solid rgb(238 252 248 / 0.45);
+}
+
+.permissions dt {
+  font: 600 1.15rem/1.4 ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+}
+
+.permissions dd {
+  margin: 4px 0 0;
+}
+
+.split.even {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.split.even h2 {
+  font-size: clamp(1.8rem, 1.2rem + 1.9vw, 2.8rem);
+}
+
+/* ---------- Page not found ---------- */
+
+.lost {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  min-height: 82svh;
+  padding: 110px 24px 40px;
+  text-align: center;
+}
+
+.lost .fish {
+  width: 220px;
+  height: 94px;
+  margin-bottom: 20px;
+  animation: hover-in-place 2.4s ease-in-out infinite alternate;
+  animation-play-state: var(--play);
+}
+
+/* ---------- Tied to the scroll, where the browser can ---------- */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .edge svg {
+      animation: slide linear both;
+      animation-timeline: view();
+    }
+
+    .edge svg:nth-child(1) { --from: -6.5%; --to: 6%; }
+    .edge svg:nth-child(2) { --from: 5%; --to: -4%; }
+    .edge svg:nth-child(3) { --from: -2%; --to: 1.5%; }
+
+    @keyframes slide {
+      from { transform: translateX(var(--from)); }
+      to { transform: translateX(var(--to)); }
+    }
+
+    .depth .window:not(.stage .window) {
+      animation: come-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 42%;
+    }
+
+    @keyframes come-up {
+      from { transform: perspective(1300px) translateY(110px) rotateX(26deg) scale(0.88); }
+      to { transform: perspective(1300px) translateY(0) rotateX(0) scale(1); }
+    }
+
+    /* A gold fish goes down the edge of the page with the reader. */
+    .diver {
+      position: fixed;
+      z-index: 9;
+      right: 2px;
+      top: 0;
+      display: block;
+      stroke: var(--navy);
+      stroke-width: 1.4;
+      paint-order: stroke;
+      pointer-events: none;
+      animation: dive linear both;
+      animation-timeline: scroll(root);
+    }
+
+    @keyframes dive {
+      from { transform: translateY(80px) rotate(90deg); }
+      to { transform: translateY(calc(100vh - 60px)) rotate(90deg); }
+    }
+
+    .gather .mark g {
+      animation: form ease-out both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 52%;
+    }
+
+    @keyframes form {
+      from { transform: translate(var(--x, 190px), var(--y, -10px)) rotate(-150deg) scale(1.5); opacity: 0; }
+      35% { opacity: 1; }
+      to { transform: none; opacity: 1; }
+    }
+
+    .gather g:nth-child(2) { --x: 130px; --y: 30px; }
+    .gather g:nth-child(3) { --x: -150px; --y: 26px; }
+    .gather g:nth-child(4) { --x: -230px; --y: 0; }
+    .gather g:nth-child(5) { --x: -110px; --y: -14px; }
+    .gather g:nth-child(6) { --x: 260px; --y: 18px; }
+
+    .ports .words h2 {
+      animation: widen linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+
+    @keyframes widen {
+      from { font-stretch: 62%; }
+      to { font-stretch: 118%; }
+    }
+  }
+}
+
+/* ---------- Smaller windows ---------- */
+
+@media (max-width: 1180px) {
+  .stage { width: 620px; }
+  .diver { display: none !important; }
+  .plane { --fit: 0.82; }
+  .still { left: auto; right: 12px; bottom: 12px; }
+}
+
+@media (max-width: 900px) {
+  .hero > .wrap,
+  .scale > .wrap,
+  .split,
+  .split.flip,
+  .split.even,
+  .pair,
+  .systems,
+  .notes,
+  .foot .wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero { padding-block: 104px 170px; }
+  .hero > .wrap { gap: 90px; }
+  h1 { font-size: clamp(2.6rem, 12.4vw, 5.4rem); }
+  .stage { width: min(100%, 620px); margin-inline: auto; }
+  .plane { --fit: 0.62; }
+  .isobaths { top: 70%; left: 50%; }
+  .split .words { order: -1; }
+  .pair > :nth-child(2) { margin-top: 28px; }
+  .notes { gap: 28px; }
+  .pod { width: 74px; margin: -16px 0 0 -37px; }
+  .pod .fish { width: 74px; height: 32px; }
+  .pod .gold { width: 92px; height: 40px; }
+}
+
+@media (max-width: 560px) {
+  .plane { --fit: 0.44; }
+  .hero > .wrap { gap: 64px; }
+  .top nav { font-size: 0.98rem; }
+  .brand { font-size: 1.25rem; }
+  .brand .mark { width: 34px; }
+  .kinds { font-size: 1.2rem; }
+  .sonar { width: 84%; }
+  .blip { font-size: 1rem; }
+  .clusters { flex-direction: row-reverse; left: auto; right: 34%; translate: 9px -50%; }
+  .pipe { padding-top: 60px; }
+  .pipe .from, .pipe .to { top: 0; }
+  .replicas legend { float: none; width: 100%; margin: 0 0 10px; }
+  .tank ul { gap: 6px; padding: 0 0 6px; }
+  .tank li { border-radius: 7px; font-size: 0.82rem; }
+  .tank li.open { translate: none; }
+  .resident .fish { width: 104px; height: 45px; }
+}
+
+/* ---------- No motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .still { display: none; }
+
+  /* The names that would swim past stand in rows instead. */
+  .kinds {
+    left: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 26px;
+    justify-content: center;
+    width: auto;
+    height: auto;
+    margin: 56px 5vw 0;
+    white-space: normal;
+  }
+
+  .kinds .lane-of-words { display: contents; }
+  .kinds span { position: static; offset-path: none; }
+
+  .through { offset-distance: calc(var(--i) * 11% + 4%); }
+  .two { left: 44%; }
+}

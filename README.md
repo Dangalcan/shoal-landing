@@ -3,9 +3,10 @@
 Website for [Shoal](https://github.com/Dangalcan/shoal), the desktop app for
 Kubernetes clusters. It is served at <https://shoal.dangalcan.com>.
 
-Built with Expo (React Native + react-native-web) and exported as a static
-site. The same code also runs on Android and iOS through Expo, but the web
-export is the only target that is deployed.
+Expo Router exports it as static pages. The pages are plain HTML and one
+stylesheet, so the export drops the router's JavaScript bundle and the site
+works without it. It is a website only: the pages use DOM elements, which
+React Native does not have on Android or iOS.
 
 ## Run
 
@@ -47,20 +48,38 @@ Windows, which rewrites `/path` into a Windows path.
 
 ```
 src/app/              expo-router routes
-  +html.tsx           root HTML for the web export (description, Open Graph tags, icons)
+  +html.tsx           root HTML (description, Open Graph tags, typeface, the page script)
   +not-found.tsx      404 page (exported as 404.html for GitHub Pages)
-  _layout.tsx         root stack + navigation theme
-  (tabs)/             Home · Developers
-src/components/ui.tsx shared building blocks (Card, Button, Notice, Logo, …)
-src/config.ts         repo URL, app version, STABLE_RELEASED flag, site URL, link helpers
-src/theme.ts          light/dark design tokens (teal accent from the app icon)
-src/hooks/            hydration-safe color scheme hook
-scripts/finish-export.js  writes 404.html and checks the export (run by `npm run export`)
+  _layout.tsx         loads the stylesheet
+  index.tsx           Home
+  developers.tsx      Plugin developers
+src/components/       page.tsx (header, footer, depths, buttons, windows), fish.tsx, chart.tsx
+src/styles/site.css   colours, type, layout and every animation
+src/lib/script.ts     the only JavaScript that ships: clips, pausing off screen, copy buttons
+src/config.ts         repo URL, app version, has(), STABLE_RELEASED flag, site URL, link helpers
+scripts/finish-export.js  drops the bundle, writes 404.html and checks the export (run by `npm run export`)
 assets/images/        app icon, favicon, splash and Android icons
 assets/screenshots/   WebP copies of the app screenshots
-public/               copied as is into the export (CNAME, og.png, robots.txt, apple-touch-icon.png)
+assets/clips/         short silent recordings of the app, each with a still as WebP
+public/               copied as is into the export (CNAME, fonts/, og.png, robots.txt, apple-touch-icon.png)
 promo/                promo video source, export script and MP4s (not part of the site)
 ```
+
+## How it moves
+
+The page is a dive: each section is one depth further down (`Depth` in
+`page.tsx`, `--w0` to `--w8` in the stylesheet) and the download is on the
+sand. A few rules keep it honest and light:
+
+- Everything that moves is CSS, except the clips. Animations tied to the scroll sit behind
+  `@supports (animation-timeline: view())`; without it the page stands still
+  in its final state.
+- Loops use `animation-play-state: var(--play)`, so the round switch in the
+  corner stops all of them and the script stops the ones off the screen.
+- `prefers-reduced-motion` turns every animation off, and the clips stay on
+  their still.
+- The windows show the real app. What the page says is what the published
+  version does: put anything that a later one brings behind `has('x.y.z')`.
 
 ## Common edits
 
@@ -69,12 +88,17 @@ promo/                promo video source, export script and MP4s (not part of th
   `src/config.ts` and `stableReleaseDate` to the day the stable version
   ships. The download buttons then open the releases list and the Home
   screen shows that date. Set it back to `true` on release day.
-- **New release**: bump `appVersion` in `src/config.ts`.
+- **New release**: bump `appVersion` in `src/config.ts` once it is published.
+  The download buttons point at the files of that version, and the text and
+  screenshots behind `has()` appear.
 - **New screenshots**: regenerate them in the app repo with
   `npm run screenshots` (see its `docs/E2E-TESTS.md`), then convert the
   `docs/images/*.png` files you need to WebP in `assets/screenshots/`.
-- **New icon**: the icons in `assets/images/` and `public/og.png` are
-  rendered from the app's `public/icon.svg`.
+- **New clips**: cut from a recording of the packaged app, without sound
+  (`<name>.mp4`, H.264) and with a still beside it (`<name>.webp`).
+- **New icon**: the icons in `assets/images/` are rendered from the app's
+  `public/icon.svg`. `public/og.png` (1200x630) is drawn with the fish and
+  the type of the site.
 
 ## History
 
@@ -86,4 +110,5 @@ is in commit `75d4c78` (`src/app/(tabs)/marketplace.tsx`,
 ## License
 
 LGPL-3.0-or-later, like the app. See [COPYRIGHT](COPYRIGHT) and
-[LICENSE](LICENSE).
+[LICENSE](LICENSE). The typeface, Archivo, has its own license, the
+[SIL Open Font License](public/fonts/OFL.txt).
