@@ -17,6 +17,24 @@ npm run web        # browser (dev server)
 npm run export     # static site in dist/ (also writes dist/404.html)
 ```
 
+## Test
+
+```bash
+npx playwright install firefox webkit   # once; Chrome is the installed one
+npm run export
+npm test                                # or: npm test -- --project=firefox
+```
+
+`tests/site.spec.ts` opens the exported site in Chrome, Firefox and WebKit
+(the engine of Safari), on a desktop and on a phone: nothing in red in the
+console, no request to another host, nothing wider than the window, fish
+that swim and stop, recordings that play, reduced motion and no JavaScript.
+It also leaves a screenshot of every section in `test-screenshots/`.
+
+`.github/workflows/browsers.yml` runs it on every pull request, with WebKit
+on macOS, and keeps the screenshots as artifacts of the run. The deploy does
+not wait for it.
+
 ## Deploy
 
 **GitHub Pages.** `.github/workflows/deploy-pages.yml` exports the site and
@@ -57,6 +75,7 @@ src/components/       page.tsx (header, footer, depths, buttons, windows), fish.
 src/styles/site.css   colours, type, layout and every animation
 src/lib/script.ts     the only JavaScript that ships: clips, pausing off screen, copy buttons
 src/config.ts         repo URL, app version, has(), STABLE_RELEASED flag, site URL, link helpers
+tests/                browser tests and the server they use
 scripts/finish-export.js  drops the bundle, writes 404.html and checks the export (run by `npm run export`)
 assets/images/        app icon, favicon, splash and Android icons
 assets/screenshots/   WebP copies of the app screenshots

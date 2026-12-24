@@ -9,6 +9,11 @@ dist/
 web-build/
 expo-env.d.ts
 
+# Browser tests
+test-results/
+test-screenshots/
+playwright-report/
+
 # Native
 .kotlin/
 *.orig.*
