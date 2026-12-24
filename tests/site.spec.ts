@@ -120,14 +120,16 @@ test('the waves between sections slide with the scroll', async ({ page }) => {
   await page.goto('/');
   test.skip(!(await page.evaluate(() => CSS.supports('animation-timeline: view()'))), 'no scroll timelines');
   const slide = (offset: number) =>
-    page.locator('.ports .edge svg').first().evaluate(async (wave, by) => {
+    page.locator('.ports .edge svg').first().evaluate((wave, by) => {
       const { top } = wave.getBoundingClientRect();
       scrollTo({ top: scrollY + top - innerHeight / 2 + by, behavior: 'instant' });
-      await new Promise((done) => setTimeout(done, 250));
       return new DOMMatrix(getComputedStyle(wave).transform).e;
     }, offset);
+  await slide(-250);
+  await page.waitForTimeout(250);
   const before = await slide(-250);
-  expect(Math.abs((await slide(250)) - before)).toBeGreaterThan(5);
+  // Asked again until it moves: a busy machine takes its time to draw a frame.
+  await expect.poll(async () => Math.abs((await slide(250)) - before)).toBeGreaterThan(5);
 });
 
 test('there are as many fish as replicas', async ({ page }) => {
