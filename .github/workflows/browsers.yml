@@ -33,12 +33,14 @@ jobs:
             install: firefox
             projects: --project=firefox
           # On macOS it uses the system's video and fonts, as Safari does.
+          # On Intel because GitHub is often short of the Apple silicon ones
+          # and cancels a job that has waited 15 minutes for a machine.
           - name: Safari (WebKit)
-            os: macos-latest
+            os: macos-15-intel
             install: webkit
             projects: --project=webkit --project=webkit-phone
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

@@ -62,6 +62,8 @@ function drift(page: Page, selector: string) {
 
 for (const { name, path } of PAGES) {
   test(`${name}: loads clean and fits the window`, async ({ page, baseURL }, info) => {
+    // It reads the page once per width and takes a dozen pictures.
+    test.slow();
     const trouble = watchForTrouble(page, baseURL!);
     await page.goto(path);
     await expect(page.locator('h1')).toBeVisible();
