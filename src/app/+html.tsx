@@ -32,7 +32,7 @@ export default function Root({ children }: PropsWithChildren) {
         <meta name="theme-color" content="#10626C" media="(prefers-color-scheme: dark)" />
         <link rel="preload" href={FONT} as="font" type="font/woff2" crossOrigin="anonymous" />
         <style dangerouslySetInnerHTML={{ __html: FONT_FACE }} />
-        <link rel="apple-touch-icon" href={`${CONFIG.siteUrl}apple-touch-icon.png`} />
+        <link rel="apple-touch-icon" href={publicUrl('/apple-touch-icon.png')} />
 
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Shoal" />

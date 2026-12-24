@@ -279,7 +279,8 @@ video {
   position: absolute;
   inset: auto 0 calc(100% - 1px);
   height: 150px;
-  overflow: hidden;
+  /* Not hidden: that would make it the scroller its waves are timed by. */
+  overflow: clip;
   pointer-events: none;
 }
 
@@ -288,6 +289,12 @@ video {
   left: -8%;
   bottom: 0;
   width: 116%;
+}
+
+/* The two at the back stop behind the front one. Level with it, Firefox lets
+   them show through as a hairline. */
+.edge svg:nth-child(-n + 2) {
+  bottom: 3px;
 }
 
 .edge svg:nth-child(1) { fill: color-mix(in oklab, var(--p) 68%, var(--w)); }
@@ -1338,10 +1345,15 @@ h1 .line > span {
       to { transform: translateY(calc(100vh - 60px)) rotate(90deg); }
     }
 
+    /* Timed by the section: Safari measures the parts of an SVG its own way. */
+    .gather {
+      view-timeline: --gather;
+    }
+
     .gather .mark g {
       animation: form ease-out both;
-      animation-timeline: view();
-      animation-range: entry 20% cover 52%;
+      animation-timeline: --gather;
+      animation-range: cover 16% cover 43%;
     }
 
     @keyframes form {
@@ -1422,6 +1434,12 @@ h1 .line > span {
   .tank li { border-radius: 7px; font-size: 0.82rem; }
   .tank li.open { translate: none; }
   .resident .fish { width: 104px; height: 45px; }
+}
+
+/* The smallest phones: the name and the links do not fit beside the mark. */
+@media (max-width: 360px) {
+  .top { gap: 12px; }
+  .brand .mark { display: none; }
 }
 
 /* ---------- No motion ---------- */

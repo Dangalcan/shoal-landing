@@ -1,0 +1,74 @@
+name: Browsers
+
+# Opens the exported site in Chrome, Firefox and WebKit, the engine of
+# Safari, and checks that it works in each of them (tests/site.spec.ts).
+# The deploy does not wait for it: look at it before merging.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browsers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Chrome comes with the runner image.
+          - name: Chrome
+            os: ubuntu-latest
+            projects: --project=chrome --project=chrome-phone
+          - name: Firefox
+            os: ubuntu-latest
+            install: firefox
+            projects: --project=firefox
+          # On macOS it uses the system's video and fonts, as Safari does.
+          - name: Safari (WebKit)
+            os: macos-latest
+            install: webkit
+            projects: --project=webkit --project=webkit-phone
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install the browser
+        if: ${{ matrix.install }}
+        run: npx playwright install --with-deps ${{ matrix.install }}
+
+      - name: Export the site
+        run: npm run export
+
+      - name: Test
+        run: npx playwright test ${{ matrix.projects }}
+
+      # Screenshots of every section, to see how each browser draws them, and
+      # the report with a trace of whatever failed.
+      - name: Upload screenshots and report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            test-screenshots/
+            playwright-report/
+          retention-days: 14
+          if-no-files-found: ignore

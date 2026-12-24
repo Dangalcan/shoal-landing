@@ -1,5 +1,9 @@
 node_modules
 dist
+tests
+test-results
+test-screenshots
+playwright-report
 .expo
 .git
 .github
