@@ -9,7 +9,7 @@ export const CONFIG = {
    * Published version of the desktop app. The page only describes what this
    * version does: text and screenshots of a later one are behind has().
    */
-  appVersion: '0.9.3',
+  appVersion: '0.10.0',
 
   /** Day the next stable release is published, shown while STABLE_RELEASED is false. */
   stableReleaseDate: '2 November 2026',
