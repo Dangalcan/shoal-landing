@@ -19,6 +19,7 @@ const types = {
   '.txt': 'text/plain',
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
+  '.xml': 'application/xml',
 };
 
 const isFile = (name) => existsSync(name) && statSync(name).isFile();

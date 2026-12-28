@@ -66,23 +66,61 @@ Windows, which rewrites `/path` into a Windows path.
 
 ```
 src/app/              expo-router routes
-  +html.tsx           root HTML (description, Open Graph tags, typeface, the page script)
+  +html.tsx           root HTML (typeface, the tags all pages share, the page script)
   +not-found.tsx      404 page (exported as 404.html for GitHub Pages)
   _layout.tsx         loads the stylesheet
   index.tsx           Home
   developers.tsx      Plugin developers
-src/components/       page.tsx (header, footer, depths, buttons, windows), fish.tsx, chart.tsx
+  nomad-to-kubernetes.tsx, docker-compose-to-kubernetes.tsx, kind-on-windows.tsx,
+  lens-alternatives.tsx   the guides
+src/components/       page.tsx (header, footer, depths, buttons, windows), meta.tsx (title,
+                      description, canonical and share tags of one page), guide.tsx (tables, files
+                      and end of a guide), pipe.tsx, fish.tsx, chart.tsx
+src/guides.ts         the list of guides: footer, links between them
 src/styles/site.css   colours, type, layout and every animation
 src/lib/script.ts     the only JavaScript that ships: clips, pausing off screen, copy buttons
 src/config.ts         repo URL, app version, has(), STABLE_RELEASED flag, site URL, link helpers
 tests/                browser tests and the server they use
-scripts/finish-export.js  drops the bundle, writes 404.html and checks the export (run by `npm run export`)
+scripts/finish-export.js  drops the bundle, writes 404.html and sitemap.xml and checks the export
+                      (run by `npm run export`)
+scripts/draw-share-images.mjs  draws the share images of the guides (run by hand)
 assets/images/        app icon, favicon, splash and Android icons
 assets/screenshots/   WebP copies of the app screenshots
 assets/clips/         short silent recordings of the app, each with a still as WebP
-public/               copied as is into the export (CNAME, fonts/, og.png, robots.txt, apple-touch-icon.png)
+public/               copied as is into the export (CNAME, fonts/, og*.png, robots.txt, apple-touch-icon.png)
 promo/                promo video source, export script and MP4s (not part of the site)
 ```
+
+## Guides
+
+A guide answers one question people search for, and has to be useful to
+someone who never installs Shoal. Shoal comes after the answer, not instead
+of it.
+
+To add one: write `src/app/<path>.tsx` with a `<Meta>` of its own, end it
+with `<GuideEnd>`, add it to `src/guides.ts`, draw its image in
+`scripts/draw-share-images.mjs` and add the path to `PAGES` in the tests.
+`npm run export` puts it in the sitemap, and fails if a page lacks a title,
+a description, a canonical address or an image, or shares them with another.
+
+What the guides say about other programs was checked, and goes stale:
+
+- Compose: the results of kompose 1.38 for the two files on the page. Convert
+  them again with a newer kompose before changing the version it names.
+- Nomad: the job specification of Nomad 2.1. The examples and the numbers
+  about Shoal come from the app repo at the tag in `TAG`.
+- kind: its quick start, known issues and LoadBalancer pages.
+- Lens alternatives: the page shows the day it was checked (`CHECKED`). Move
+  the date only after reading all of these again:
+  - Lens: its pricing page, the licensing questions of its docs (Lens ID, the
+    10 million dollars) and the README of `lensapp/lens`.
+  - Docker Desktop: the Kubernetes view and license pages of its docs.
+  - Freelens, JET Pilot, k9s, Podman Desktop, Rancher Desktop: README, license
+    and latest release of each repository, and the docs of the last two.
+  - Headlamp: the desktop, plugins and FAQ pages of its docs, and the README of
+    `headlamp-k8s/plugins` (which plugins come with the desktop app).
+  - OpenLens and Kubernetes Dashboard: their READMEs.
+  - What Shoal lacks: the app repo at the tag of `appVersion`.
 
 ## How it moves
 
@@ -109,7 +147,10 @@ sand. A few rules keep it honest and light:
   screen shows that date. Set it back to `true` on release day.
 - **New release**: bump `appVersion` in `src/config.ts` once it is published.
   The download buttons point at the files of that version, and the text and
-  screenshots behind `has()` appear.
+  screenshots behind `has()` appear. Read the Shoal section of each guide
+  again: the Compose one has a paragraph only 0.10.0 needs, and `TAG` in the
+  Nomad one is the version its examples come from. "When Shoal is not for you"
+  in the Lens one is a list of what the app lacks, so a release can make it false.
 - **New screenshots**: regenerate them in the app repo with
   `npm run screenshots` (see its `docs/E2E-TESTS.md`), then convert the
   `docs/images/*.png` files you need to WebP in `assets/screenshots/`.
@@ -117,7 +158,8 @@ sand. A few rules keep it honest and light:
   (`<name>.mp4`, H.264) and with a still beside it (`<name>.webp`).
 - **New icon**: the icons in `assets/images/` are rendered from the app's
   `public/icon.svg`. `public/og.png` (1200x630) is drawn with the fish and
-  the type of the site.
+  the type of the site, and so are the ones of the guides, by
+  `node scripts/draw-share-images.mjs`.
 
 ## History
 
