@@ -1,5 +1,6 @@
 import type { PropsWithChildren } from 'react';
 
+import { CONFIG } from '@/config';
 import { publicUrl } from '@/lib/asset';
 import { SITE_SCRIPT } from '@/lib/script';
 
@@ -32,6 +33,7 @@ export default function Root({ children }: PropsWithChildren) {
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
+        <meta name="google-site-verification" content={CONFIG.googleVerification} />
       </head>
       <body>
         {children}

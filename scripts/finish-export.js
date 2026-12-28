@@ -77,6 +77,7 @@ const unique = (key) => new Set(pages.map((page) => page[key][0])).size === page
 const checks = [
   [releaseLinks >= 2, `index.html has ${releaseLinks} release links (need 2)`],
   [application?.softwareVersion && !application.aggregateRating, 'index.html describes the app'],
+  [meta(index, 'google-site-verification')[0], 'index.html proves its owner to Google'],
   [index.includes('target="_blank"'), 'index.html opens external links in a new tab'],
   [/<title[^>]*>Page not found/.test(notFound), '404.html has its title'],
   ...[...pages, { name: '404.html', html: notFound }].flatMap(({ name, html }) => [
