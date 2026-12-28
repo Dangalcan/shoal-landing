@@ -4,8 +4,7 @@
  * text, so it has to be plain JavaScript that a browser runs as it is.
  * The page reads well without it: it plays the recordings while they are on
  * screen, keeps them on their poster when motion is not wanted, holds the
- * fish of the sections nobody is looking at, copies commands, and lets the
- * links inside a page scroll to their section instead of jumping.
+ * fish of the sections nobody is looking at, and copies commands.
  */
 export const SITE_SCRIPT = `
 (function () {
@@ -31,9 +30,6 @@ export const SITE_SCRIPT = `
     });
   }, { rootMargin: '160px' });
   document.querySelectorAll('.depth').forEach(function (depth) { depths.observe(depth); });
-  addEventListener('click', function () {
-    document.documentElement.classList.add('clicked');
-  }, { capture: true, once: true });
   still.addEventListener('change', update);
   calm.addEventListener('change', update);
   if (navigator.clipboard) document.querySelectorAll('[data-copy]').forEach(function (button) {

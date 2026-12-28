@@ -56,13 +56,8 @@
 }
 
 html {
-  -webkit-text-size-adjust: 100%;
-}
-
-/* Only after a click in the page: a link from another page to a section goes
-   straight there, instead of travelling through sections still being drawn. */
-html.clicked {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -799,7 +794,7 @@ h1 .line > span {
 }
 
 .ports .words h2 {
-  font-size: clamp(2.2rem, 1rem + 5.2vw, 5.4rem);
+  font-size: clamp(min(2.2rem, 10.3vw), 1rem + 5.2vw, 5.4rem);
 }
 
 .pipe {
@@ -2103,6 +2098,8 @@ code,
     .gather g:nth-child(5) { --x: -110px; --y: -14px; }
     .gather g:nth-child(6) { --x: 260px; --y: 18px; }
 
+    /* These headings break their lines by hand: a line more on the way would
+       push the page, and Safari would stop a scroll halfway. */
     .ports .words h2 {
       animation: widen linear both;
       animation-timeline: view();
@@ -2226,7 +2223,7 @@ code,
 /* ---------- No motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  html.clicked { scroll-behavior: auto; }
+  html { scroll-behavior: auto; }
 
   *,
   *::before,

@@ -139,7 +139,10 @@ export default function KindScreen() {
 
       <Depth level={3} className="ports">
         <div className="wrap words">
-          <h2>Why localhost stays silent</h2>
+          <h2>
+            Why localhost <br />
+            stays silent
+          </h2>
           <p>
             On Windows, Docker keeps its containers in a virtual machine, and their network does not
             come out of it. You cannot open the address of a node in your browser, and a Service of
