@@ -301,7 +301,10 @@ export default function HomeScreen() {
 
       <Depth level={4} className="ports">
         <div className="wrap words">
-          <h2>Bring a service to localhost</h2>
+          <h2>
+            Bring a service <br />
+            to localhost
+          </h2>
           <p>
             Pick a pod or a service, check the two port numbers and start. One page lists the tunnels
             you have open, and Shoal tells you when one drops. They close when you quit the app.

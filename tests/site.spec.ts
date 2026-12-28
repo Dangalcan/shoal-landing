@@ -34,15 +34,24 @@ function watchForTrouble(page: Page, baseURL: string) {
   return trouble;
 }
 
-/** Reads the page to the end, a screen at a time, as the animations expect. */
-async function readThrough(page: Page) {
-  await page.evaluate(async () => {
+/**
+ * Reads the page to the end, a screen at a time, as the animations expect, and
+ * says how much its height changed. If it does, Safari stops halfway to a link.
+ */
+function readThrough(page: Page) {
+  return page.evaluate(async () => {
     const frame = () => new Promise(requestAnimationFrame);
+    await document.fonts.ready;
+    scrollTo({ top: 0, behavior: 'instant' });
+    await frame();
+    await frame();
+    const height = document.documentElement.scrollHeight;
     for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) {
       scrollTo({ top: y, behavior: 'instant' });
       await frame();
       await frame();
     }
+    return Math.abs(document.documentElement.scrollHeight - height);
   });
 }
 
@@ -77,7 +86,7 @@ for (const { name, path } of PAGES) {
     const widths = device.width < 600 ? [device.width, 320] : [device.width, 768, 1920];
     for (const width of widths) {
       await page.setViewportSize({ width, height: device.height });
-      await readThrough(page);
+      expect(await readThrough(page), `the page grew in a window of ${width}`).toBeLessThanOrEqual(2);
       const { content, screen } = await page.evaluate(() => ({
         content: document.documentElement.scrollWidth,
         screen: document.documentElement.clientWidth,
