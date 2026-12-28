@@ -17,7 +17,10 @@ export const CONFIG = {
   /** Public URL of this site (canonical link and Open Graph tags). */
   siteUrl: 'https://shoal.dangalcan.com/',
 
-  /** Proves to Google Search Console who owns the site. Without it the access is lost. */
+  /**
+   * Proves to Google Search Console who owns the site. The same code is in a
+   * TXT record of dangalcan.com, which is the one Google used.
+   */
   googleVerification: 'HCFJhW9G117d4egzLhlF0Lp9gL8hpXBUx0oNoEDHXdU',
 
   /** Home page title, also used for Open Graph and Twitter cards. */

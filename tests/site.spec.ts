@@ -287,6 +287,28 @@ test('the links inside the site work', async ({ page }) => {
   await expect(page.locator('.hero')).toBeVisible();
 });
 
+test('a link from another page goes straight to its section', async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen: number[] = [];
+    Object.assign(window, { seen });
+    const look = () => {
+      seen.push(scrollY);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await page.goto('/developers');
+  await page.locator('.top nav').getByRole('link', { name: 'Download' }).click();
+  await expect(page.locator('.download h2')).toBeInViewport();
+  const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
+  const end = Math.max(...seen);
+  expect(seen.filter((y) => y > end * 0.05 && y < end * 0.75), 'places it went through').toEqual([]);
+  // Inside the page it still travels.
+  await page.locator('.top nav').getByRole('link', { name: 'Download' }).click();
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth');
+  await expect(page.locator('.download h2')).toBeInViewport();
+});
+
 test('no link of the site leads nowhere', async ({ page, request }) => {
   const targets = new Map<string, Set<string>>();
   for (const { path } of PAGES) {

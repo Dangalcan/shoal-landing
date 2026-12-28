@@ -56,8 +56,13 @@
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+}
+
+/* Only after a click in the page: a link from another page to a section goes
+   straight there, instead of travelling through sections still being drawn. */
+html.clicked {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -2221,7 +2226,7 @@ code,
 /* ---------- No motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html.clicked { scroll-behavior: auto; }
 
   *,
   *::before,
