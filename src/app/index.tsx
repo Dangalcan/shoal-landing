@@ -1,8 +1,8 @@
-import Head from 'expo-router/head';
-
 import { Isobaths } from '@/components/chart';
 import { Fish, Mark, Shoal } from '@/components/fish';
+import { Meta } from '@/components/meta';
 import { Button, Clip, Command, Depth, Note, Page, Shot } from '@/components/page';
+import { Pipe } from '@/components/pipe';
 import { assetUrl, CONFIG, docsUrl, has, releasesUrl, STABLE_RELEASED } from '@/config';
 import { publicUrl } from '@/lib/asset';
 import { random } from '@/lib/random';
@@ -145,31 +145,45 @@ function Replicas() {
   );
 }
 
-const PIPE = 'M-60 210 H330 C520 210 500 90 690 90 S880 210 1070 210 H1660';
+/**
+ * The app as search engines read it (schema.org). Only what is true of the
+ * published version: no ratings and no numbers of users.
+ */
+const APP_DATA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${CONFIG.siteUrl}#site`,
+      name: 'Shoal',
+      url: CONFIG.siteUrl,
+      inLanguage: 'en',
+    },
+    {
+      '@type': 'SoftwareApplication',
+      '@id': `${CONFIG.siteUrl}#app`,
+      name: 'Shoal',
+      description: CONFIG.siteDescription,
+      url: CONFIG.siteUrl,
+      image: `${CONFIG.siteUrl}og.png`,
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Windows 10, Windows 11, Linux',
+      softwareVersion: CONFIG.appVersion,
+      softwareRequirements: 'kubectl',
+      downloadUrl: releasesUrl(),
+      releaseNotes: `${CONFIG.repoUrl}/blob/master/CHANGELOG.md`,
+      license: 'https://spdx.org/licenses/LGPL-3.0-or-later.html',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' },
+      author: { '@type': 'Person', name: 'Daniel Galván Cancio' },
+      sameAs: CONFIG.repoUrl,
+    },
+  ],
+};
 
-function Pipe() {
+function AppData() {
   return (
-    <div className="pipe" aria-hidden="true">
-      <svg viewBox="0 0 1600 300">
-        <path className="outside" d={PIPE} />
-        <path className="inside" d={PIPE} />
-        {Array.from({ length: 9 }, (_, i) => (
-          <g key={i} className={i === 4 ? 'through gold' : 'through'} style={{ '--i': i } as React.CSSProperties}>
-            <use href="#fish" x="-42" y="-18" width="84" height="36" />
-          </g>
-        ))}
-        <path className="shine" d={PIPE} transform="translate(0 -24)" />
-        {[150, 1450].map((x) => (
-          <rect key={x} className="collar" x={x - 16} y="146" width="32" height="128" rx="7" />
-        ))}
-      </svg>
-      <p className="from">
-        <b>service/web</b> port 80, in the cluster
-      </p>
-      <p className="to">
-        <b>localhost:8080</b> in your browser
-      </p>
-    </div>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_DATA) }} />
   );
 }
 
@@ -177,11 +191,8 @@ export default function HomeScreen() {
   const next = has('0.10.0');
   return (
     <Page>
-      <Head>
-        <title>{CONFIG.siteTitle}</title>
-        <link rel="canonical" href={CONFIG.siteUrl} />
-        <meta property="og:url" content={CONFIG.siteUrl} />
-      </Head>
+      <Meta title={CONFIG.siteTitle} description={CONFIG.siteDescription} />
+      <AppData />
 
       <section className="hero depth d-0">
         <Isobaths />
@@ -318,6 +329,17 @@ export default function HomeScreen() {
                 check by hand.
               </p>
             ) : null}
+            <p>
+              Before you start, see{' '}
+              <a href={publicUrl('/docker-compose-to-kubernetes')}>what a Compose file becomes</a>
+              {next ? (
+                <>
+                  {' '}
+                  and <a href={publicUrl('/nomad-to-kubernetes')}>what a Nomad job becomes</a>
+                </>
+              ) : null}
+              .
+            </p>
           </div>
         </div>
         {next ? (
@@ -461,6 +483,9 @@ export default function HomeScreen() {
               <p>
                 kubectl. For local clusters, Docker and either kind or k3d. For Compose files,
                 kompose.{next ? ' For Nomad job files, nomad.' : ''}
+              </p>
+              <p>
+                <a href={publicUrl('/kind-on-windows')}>Setting up kind on Windows, step by step</a>
               </p>
             </Note>
             <Note title="Not here yet">

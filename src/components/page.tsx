@@ -1,12 +1,16 @@
-import type { PropsWithChildren, ReactNode } from 'react';
+import { Fragment, type PropsWithChildren, type ReactNode } from 'react';
 
 import { Edge } from '@/components/chart';
 import { Fish, FishSymbol, Mark } from '@/components/fish';
 import { ghUrl } from '@/config';
+import { GUIDES } from '@/guides';
 import { publicUrl, url } from '@/lib/asset';
 
-/** Header, sections and footer around every page. */
-export function Page({ children }: PropsWithChildren) {
+/**
+ * Header, sections and footer around every page. A guide ends with the list of
+ * the others, so its footer leaves them out.
+ */
+export function Page({ guide = false, children }: PropsWithChildren<{ guide?: boolean }>) {
   return (
     <>
       <FishSymbol />
@@ -19,6 +23,9 @@ export function Page({ children }: PropsWithChildren) {
           Shoal
         </a>
         <nav aria-label="Site">
+          <a className="roomy" href="#guides">
+            Guides
+          </a>
           <a href={publicUrl('/developers')}>Plugins</a>
           <a href={ghUrl()}>GitHub</a>
           <a href={publicUrl('/#download')}>Download</a>
@@ -27,6 +34,19 @@ export function Page({ children }: PropsWithChildren) {
       <main id="main">{children}</main>
       <footer className="foot">
         <div className="wrap">
+          {guide ? null : (
+            <nav className="guides" id="guides" aria-labelledby="guides-title">
+              <h2 id="guides-title">Guides</h2>
+              <ul>
+                {GUIDES.map(({ path, name, about }) => (
+                  <li key={path}>
+                    <a href={publicUrl(path)}>{name}</a>
+                    <p>{about}</p>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
           <p>
             © 2026 Daniel Galván Cancio and the Shoal contributors. Shoal is free software under the
             LGPL-3.0-or-later.
@@ -36,6 +56,7 @@ export function Page({ children }: PropsWithChildren) {
             <a href={ghUrl('/issues')}>Report a problem</a>
             <a href={ghUrl('/blob/master/docs/USER_GUIDE.md')}>User guide</a>
             <a href={ghUrl('/blob/master/CHANGELOG.md')}>Changelog</a>
+            <a href={ghUrl('/blob/master/PRIVACY.md')}>Privacy</a>
           </p>
           <p className="legal">
             Kubernetes is a registered trademark of The Linux Foundation. Shoal is an independent
@@ -80,7 +101,7 @@ export function Button({
     <a
       className={quiet ? 'button quiet' : 'button'}
       href={href}
-      {...(href.startsWith('#') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
+      {...(/^https?:/.test(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
       {quiet ? null : <Fish className="gold" />}
       {children}
     </a>
@@ -146,7 +167,14 @@ export function Clip({
 export function Command({ children }: { children: string }) {
   return (
     <div className="command">
-      <code>{children}</code>
+      <code>
+        {children.split(' ').map((word, i) => (
+          <Fragment key={i}>
+            {i ? ' ' : null}
+            <span>{word}</span>
+          </Fragment>
+        ))}
+      </code>
       <button type="button" data-copy={children} hidden>
         Copy
       </button>

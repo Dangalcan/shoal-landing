@@ -1,8 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
+const GUIDES = ['/nomad-to-kubernetes', '/docker-compose-to-kubernetes', '/kind-on-windows'];
 const PAGES = [
   { name: 'home', path: '/' },
   { name: 'developers', path: '/developers' },
+  { name: 'nomad', path: '/nomad-to-kubernetes' },
+  { name: 'compose', path: '/docker-compose-to-kubernetes' },
+  { name: 'kind', path: '/kind-on-windows' },
   { name: 'not found', path: '/nothing-here' },
 ];
 
@@ -152,14 +156,58 @@ test('there are as many fish as replicas', async ({ page }) => {
   await expect.poll(fish).toBe(5);
 });
 
-for (const [name, selector] of [
+test('each type of job fills the nodes in its own way', async ({ page }) => {
+  await page.goto('/nomad-to-kubernetes');
+  await show(page, '.types');
+  /** How many fish each node has, wherever they are on their way. */
+  const nodes = () =>
+    page.locator('.node').evaluateAll((all) =>
+      all.map((node) => [...node.querySelectorAll('.fry')].filter((fish) => getComputedStyle(fish).display !== 'none').length),
+    );
+  const types: [string, string, number[]][] = [
+    ['per-alloc', 'StatefulSet', [1, 1, 1]],
+    ['system', 'DaemonSet', [1, 1, 1]],
+    ['batch', 'Job', [1, 2, 0]],
+    ['periodic', 'CronJob', [1, 1, 1]],
+    ['service', 'Deployment', [2, 0, 1]],
+  ];
+  for (const [id, becomes, fish] of types) {
+    await page.locator('.types label', { has: page.locator(`#type-${id}`) }).click();
+    await expect(page.locator('.answers h3:visible')).toHaveText(becomes);
+    expect(await nodes(), id).toEqual(fish);
+  }
+  await page.locator('#type-service').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.answers h3:visible')).toHaveText('StatefulSet');
+});
+
+test('the database gets its name back', async ({ page }) => {
+  await page.goto('/docker-compose-to-kubernetes');
+  await show(page, '.reach');
+  const pipe = () => page.locator('.missing').evaluate((part) => Number(getComputedStyle(part).opacity));
+  await expect(page.locator('.says')).toContainText("won't be created");
+  await expect(page.locator('.says .found-name')).toBeHidden();
+  expect(await pipe()).toBe(0);
+  await page.locator('.switch').click();
+  await expect.poll(pipe).toBe(1);
+  await expect(page.locator('.says .found-name')).toBeVisible();
+  await expect(page.locator('.says .lost-name')).toBeHidden();
+  await page.locator('#expose').focus();
+  await page.keyboard.press('Space');
+  await expect.poll(pipe).toBe(0);
+});
+
+for (const [name, selector, path = '/'] of [
   ['the shoal', '.lane .fish'],
   ['the kinds of resource', '.lane-of-words span'],
   ['the fish in the pipe', '.through'],
   ['the plugins', '.resident'],
+  ['the pods in the nodes', '.fry.for-service .fish', '/nomad-to-kubernetes'],
+  ['the calls to the database', '.asks', '/docker-compose-to-kubernetes'],
+  ['the pods in the glass', '.pods .fish', '/kind-on-windows'],
 ]) {
   test(`${name}: swims until the switch stops it`, async ({ page }) => {
-    await page.goto('/');
+    await page.goto(path);
     // A word may be outside the window, so its band is what has to be in it.
     await show(page, selector === '.lane-of-words span' ? '.kinds' : selector);
     await expect.poll(() => drift(page, selector)).toBeGreaterThan(0.5);
@@ -207,8 +255,67 @@ test('the links inside the site work', async ({ page }) => {
   await expect(page.locator('.hero')).toBeVisible();
 });
 
+test('no link of the site leads nowhere', async ({ page, request }) => {
+  const targets = new Map<string, Set<string>>();
+  for (const { path } of PAGES) {
+    await page.goto(path);
+    const links = await page.locator('a[href]').evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href));
+    for (const link of links.filter((href) => new URL(href).origin === new URL(page.url()).origin)) {
+      const { pathname, hash } = new URL(link);
+      targets.set(pathname, (targets.get(pathname) ?? new Set()).add(hash.slice(1)));
+    }
+  }
+  targets.delete('/nothing-here');
+  expect([...targets.keys()]).toEqual(expect.arrayContaining(GUIDES));
+  for (const [pathname, ids] of targets) {
+    expect((await request.get(pathname)).status(), pathname).toBe(200);
+    await page.goto(pathname);
+    for (const id of ids) if (id) await expect(page.locator(`[id="${id}"]`), `${pathname}#${id}`).toHaveCount(1);
+  }
+});
+
+test('a search engine finds every page and who it is', async ({ page, request }) => {
+  const robots = await (await request.get('/robots.txt')).text();
+  const sitemap = /^Sitemap: (.+)$/m.exec(robots)![1];
+  const response = await request.get(new URL(sitemap).pathname);
+  expect(response.status()).toBe(200);
+  const addresses = [...(await response.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
+  expect(addresses.map((address) => new URL(address).pathname).sort()).toEqual(
+    PAGES.map(({ path }) => path).filter((path) => path !== '/nothing-here').sort(),
+  );
+  for (const address of addresses) {
+    await page.goto(new URL(address).pathname);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', address);
+    const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect((await request.get(new URL(image!).pathname)).status(), image!).toBe(200);
+  }
+});
+
 test.describe('with reduced motion', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+  test('the guides stand still and show everything', async ({ page }) => {
+    for (const path of GUIDES) {
+      await page.goto(path);
+      await readThrough(page);
+      expect(await page.evaluate(() => document.getAnimations().length), path).toBe(0);
+    }
+    await page.goto('/nomad-to-kubernetes');
+    for (const id of ['service', 'per-alloc', 'system', 'batch', 'periodic']) {
+      await page.locator('.types label', { has: page.locator(`#type-${id}`) }).click();
+      const inside = await page.locator('.fry:visible .fish').evaluateAll((all) =>
+        all.filter((fish) => {
+          const box = fish.getBoundingClientRect();
+          const node = fish.closest('.node')!.getBoundingClientRect();
+          return box.left + box.width / 2 > node.left && box.left + box.width / 2 < node.right;
+        }).length,
+      );
+      expect(inside, id).toBe(3);
+    }
+    await page.goto('/docker-compose-to-kubernetes');
+    await page.locator('.switch').click();
+    await expect(page.locator('.says .found-name')).toBeVisible();
+  });
 
   test('nothing moves and nothing is missing', async ({ page }) => {
     await page.goto('/');
@@ -243,5 +350,11 @@ test.describe('without JavaScript', () => {
     );
     await page.locator('.replicas label', { hasText: /^12$/ }).click();
     await expect(page.locator('#replicas-12')).toBeChecked();
+    await page.goto('/nomad-to-kubernetes');
+    await page.locator('.types label', { hasText: /^system$/ }).click();
+    await expect(page.locator('.answers h3:visible')).toHaveText('DaemonSet');
+    await page.goto('/docker-compose-to-kubernetes');
+    await page.locator('.switch').click();
+    await expect(page.locator('.says .found-name')).toBeVisible();
   });
 });

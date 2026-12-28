@@ -567,7 +567,7 @@ h1 .line > span {
   font-stretch: 118%;
 }
 
-.replicas fieldset {
+:is(.replicas, .choices) fieldset {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -575,7 +575,7 @@ h1 .line > span {
   border: 0;
 }
 
-.replicas legend {
+:is(.replicas, .choices) legend {
   float: left;
   margin-right: 14px;
   padding: 0;
@@ -583,12 +583,12 @@ h1 .line > span {
   font-weight: 700;
 }
 
-.replicas label {
+:is(.replicas, .choices) label {
   position: relative;
   cursor: pointer;
 }
 
-.replicas input {
+:is(.replicas, .choices) input {
   position: absolute;
   inset: 0;
   margin: 0;
@@ -596,7 +596,7 @@ h1 .line > span {
   cursor: pointer;
 }
 
-.replicas label span {
+:is(.replicas, .choices) label span {
   display: grid;
   place-items: center;
   min-width: 52px;
@@ -609,17 +609,17 @@ h1 .line > span {
   transition: background 0.2s, color 0.2s, scale 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
 }
 
-.replicas label:hover span {
+:is(.replicas, .choices) label:hover span {
   scale: 1.07;
 }
 
-.replicas input:checked + span {
+:is(.replicas, .choices) input:checked + span {
   background: var(--shallow-ink);
-  color: var(--w1);
+  color: var(--w);
   scale: 1.12;
 }
 
-.replicas input:focus-visible + span {
+:is(.replicas, .choices) input:focus-visible + span {
   outline: 3px solid currentColor;
   outline-offset: 4px;
 }
@@ -1099,6 +1099,11 @@ h1 .line > span {
   overflow-wrap: anywhere;
 }
 
+/* A line ends between two words, never after the dashes of an option. */
+.command code span {
+  display: inline-block;
+}
+
 .command button {
   min-width: 76px;
   min-height: 38px;
@@ -1302,6 +1307,614 @@ h1 .line > span {
   font-size: clamp(1.8rem, 1.2rem + 1.9vw, 2.8rem);
 }
 
+/* ---------- Guides ---------- */
+
+/* `<<-EOT` and `--name` are read letter by letter, not as an arrow. */
+code,
+.sheet pre code,
+.command code {
+  font-variant-ligatures: none;
+}
+
+.guide-hero h1 {
+  max-width: 11em;
+  font-size: clamp(2.6rem, 1.5rem + 2.6vw, 4.3rem);
+}
+
+.guide-hero .command {
+  margin-top: 1.8rem;
+}
+
+.split.even-top {
+  align-items: start;
+}
+
+.sheet.straight {
+  rotate: none;
+}
+
+.sheet mark {
+  background: none;
+  color: var(--gold);
+}
+
+.words > h3 {
+  margin-top: 1.9em;
+}
+
+.words > h3 + p {
+  margin-top: 0.4em;
+}
+
+.words .command + .command {
+  margin-top: 8px;
+}
+
+.types input:checked + span {
+  scale: 1.05;
+}
+
+/* The job in front, and what it becomes a step behind it. */
+.crossing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.crossing .sheet {
+  width: min(100%, 520px);
+}
+
+.crossing .sheet:first-child {
+  z-index: 1;
+}
+
+.crossing .sheet:last-child {
+  justify-self: end;
+  margin-top: -90px;
+  padding-top: 110px;
+  rotate: -1.4deg;
+  background: color-mix(in oklab, var(--navy) 82%, var(--teal));
+}
+
+.crossing .sheet:last-child figcaption {
+  margin-top: -4px;
+}
+
+/* ---------- Types of job ---------- */
+
+.types {
+  margin-top: clamp(28px, 4vw, 52px);
+}
+
+.types label span {
+  padding-inline: 20px;
+  white-space: nowrap;
+}
+
+.nodes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 28px);
+  margin-top: 30px;
+}
+
+.node {
+  position: relative;
+  height: clamp(190px, 21vw, 280px);
+  overflow: hidden;
+  border: 7px solid color-mix(in oklab, var(--w) 45%, var(--navy));
+  border-radius: 6px 6px 24px 24px;
+  background: linear-gradient(transparent 17%, color-mix(in oklab, var(--w) 60%, var(--foam)) 17% 18.5%, color-mix(in oklab, var(--w) 78%, var(--navy)) 18.5%);
+}
+
+.node > p {
+  position: absolute;
+  z-index: 1;
+  right: 12px;
+  bottom: 6px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.fry {
+  position: absolute;
+  display: none;
+  width: 104px;
+  margin: -24px 0 0 -52px;
+  color: var(--near-fish);
+}
+
+.fry .fish {
+  width: 104px;
+  height: 45px;
+  animation: hover-in-place 2.8s calc(var(--i) * -0.9s) ease-in-out infinite alternate;
+  animation-play-state: var(--play);
+}
+
+/* Its volume goes with it. */
+.fry b {
+  display: block;
+  width: max-content;
+  margin: 12px auto 0;
+  padding: 3px 12px;
+  border-radius: 5px;
+  background: var(--gold);
+  color: var(--navy);
+  font-size: 0.85rem;
+}
+
+/* A job ends: the fish swims in, does its work, and what stays is its outline. */
+.for-batch .fish {
+  overflow: visible;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  animation: finish 4s calc(var(--i) * 0.7s) ease-in-out both;
+}
+
+.for-batch .gold {
+  stroke: var(--gold);
+}
+
+@keyframes finish {
+  0% { translate: -260px 0; }
+  30%, 70% { translate: 0 0; fill-opacity: 1; }
+  100% { fill-opacity: 0; }
+}
+
+/* A new pod at every turn, on another node each time. */
+.for-periodic .fish {
+  animation: come-round 9s calc(var(--i) * 3s) ease-in-out infinite both;
+}
+
+@keyframes come-round {
+  0% { translate: -300px 0; }
+  9%, 24% { translate: 0 0; }
+  33%, 100% { translate: 300px 0; }
+}
+
+.answers {
+  margin-top: 24px;
+}
+
+.answers > div {
+  display: none;
+}
+
+.answers h3 {
+  font-size: clamp(2rem, 1.2rem + 3vw, 3.6rem);
+  font-weight: 800;
+  font-stretch: 118%;
+  letter-spacing: -0.025em;
+}
+
+.answers p {
+  min-height: 3.2em;
+  margin-top: 0.5rem;
+}
+
+.types:has(#type-service:checked) .for-service,
+.types:has(#type-per-alloc:checked) .for-per-alloc,
+.types:has(#type-system:checked) .for-system,
+.types:has(#type-batch:checked) .for-batch,
+.types:has(#type-periodic:checked) .for-periodic {
+  display: block;
+}
+
+/* ---------- What becomes what ---------- */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 34px;
+  margin-top: 34px;
+  list-style: none;
+  font-weight: 650;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fate {
+  flex: none;
+  width: 34px;
+  height: 15px;
+}
+
+.fate.check {
+  fill: var(--gold);
+  stroke: var(--navy);
+  stroke-width: 1;
+}
+
+.fate.none {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.mapping {
+  width: 100%;
+  margin-top: clamp(44px, 5vw, 72px);
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.mapping caption {
+  padding-bottom: 16px;
+  text-align: left;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
+  font-weight: 750;
+  font-stretch: 108%;
+  line-height: 1.2;
+}
+
+.mapping th,
+.mapping td {
+  padding: 13px 28px 14px 0;
+  border-top: 2px solid color-mix(in srgb, currentColor 32%, transparent);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+.mapping thead th {
+  padding-block: 8px;
+  border-top-width: 4px;
+  font-weight: 750;
+}
+
+.mapping th:first-child { width: 30%; }
+.mapping th:nth-child(2) { width: 28%; }
+
+.mapping tbody th {
+  position: relative;
+  padding-left: 52px;
+}
+
+.mapping tbody .fate {
+  position: absolute;
+  left: 0;
+  top: 18px;
+}
+
+.mapping code {
+  font-size: 0.95rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.facing {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 32px);
+  margin-top: clamp(32px, 4vw, 56px);
+}
+
+.facing .sheet {
+  rotate: none;
+}
+
+/* ---------- The database without a name ---------- */
+
+.reach {
+  margin-top: clamp(28px, 4vw, 48px);
+}
+
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.switch code {
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.switch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.track {
+  flex: none;
+  width: 84px;
+  height: 44px;
+  padding: 14px 10px;
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 2px currentColor;
+  transition: background 0.25s;
+}
+
+.track .fish {
+  display: block;
+  width: 38px;
+  height: 16px;
+  transition: translate 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.switch :checked + .track {
+  background: var(--shallow-ink);
+}
+
+.switch :checked + .track .fish {
+  translate: 26px 0;
+  fill: var(--gold);
+}
+
+.switch :focus-visible + .track {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+.reach svg:not(.fish) {
+  display: block;
+  width: 100%;
+  margin-top: 22px;
+  overflow: visible;
+}
+
+.reach .tubes path {
+  fill: none;
+}
+
+.reach .outside {
+  stroke: color-mix(in oklab, var(--w) 45%, var(--navy));
+  stroke-width: 62;
+}
+
+.reach .inside {
+  stroke: color-mix(in oklab, var(--w) 78%, var(--navy));
+  stroke-width: 48;
+}
+
+.bowl rect {
+  fill: color-mix(in oklab, var(--w) 78%, var(--navy));
+  stroke: color-mix(in oklab, var(--w) 45%, var(--navy));
+  stroke-width: 8;
+}
+
+.bowl path {
+  fill: none;
+  stroke: color-mix(in oklab, var(--w) 60%, var(--foam));
+  stroke-width: 3;
+}
+
+.missing {
+  translate: 0 -190px;
+  opacity: 0;
+  transition: translate 0.6s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.3s;
+}
+
+.asks {
+  fill: var(--near-fish);
+  offset-path: path('M70 150H760C800 150 812 190 818 300');
+  animation: ask 6s calc(var(--i) * -1.2s) linear infinite;
+  animation-play-state: var(--play);
+}
+
+.asks.gold {
+  fill: var(--gold);
+}
+
+@keyframes ask {
+  from { offset-distance: 0%; opacity: 0; }
+  6%, 88% { opacity: 1; }
+  to { offset-distance: 100%; opacity: 0; }
+}
+
+.reach:has(#expose:checked) .missing {
+  translate: 0 0;
+  opacity: 1;
+}
+
+.reach:has(#expose:checked) .asks {
+  offset-path: path('M70 150H1120');
+}
+
+.reach ul {
+  display: grid;
+  grid-template-columns: 22.5% minmax(0, 1fr) 22.5%;
+  margin-top: 12px;
+  list-style: none;
+  line-height: 1.35;
+}
+
+.reach li {
+  padding-inline: 6px;
+  text-align: center;
+}
+
+.says {
+  max-width: 46em;
+  min-height: 3.4em;
+  margin-top: 26px;
+}
+
+.reach:not(:has(#expose:checked)) .found-name,
+.reach:has(#expose:checked) .lost-name {
+  display: none;
+}
+
+.chores {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px clamp(28px, 5vw, 80px);
+}
+
+.chores dt {
+  font: inherit;
+  font-size: 1.35rem;
+  font-weight: 750;
+  font-stretch: 108%;
+}
+
+/* ---------- A glass inside a glass ---------- */
+
+.glass {
+  padding: 14px clamp(12px, 1.8vw, 24px) clamp(14px, 1.8vw, 24px);
+  border: 6px solid color-mix(in oklab, var(--w) 40%, var(--navy));
+  border-top-width: 3px;
+  border-radius: 8px 8px 28px 28px;
+  background: rgb(5 32 48 / 0.16);
+}
+
+.glass .glass {
+  margin-top: 12px;
+}
+
+.glass .glass .glass {
+  background: color-mix(in oklab, var(--w) 60%, var(--navy));
+  color: var(--foam);
+}
+
+.glass p {
+  font-weight: 650;
+}
+
+.glass b {
+  font: 650 1rem/1.4 ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+}
+
+.pods {
+  display: flex;
+  gap: clamp(10px, 1.8vw, 26px);
+  padding: 34px 0 26px;
+}
+
+.pods .fish {
+  flex: 0 1 112px;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 42 / 18;
+  fill: var(--teal);
+  animation: hover-in-place 2.6s ease-in-out infinite alternate;
+  animation-play-state: var(--play);
+}
+
+.pods .gold {
+  fill: var(--gold);
+}
+
+.pods .fish:nth-child(even) {
+  translate: 0 12px;
+  animation-duration: 3.3s;
+}
+
+.tools,
+.ways {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 56px);
+}
+
+.tools {
+  margin-top: clamp(32px, 4vw, 56px);
+}
+
+.tools > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.tools p,
+.ways p {
+  margin-block: 0.7rem 1rem;
+}
+
+.tools .command {
+  margin-top: auto;
+}
+
+.ways > div {
+  min-width: 0;
+}
+
+.ways .sheet {
+  margin-bottom: 14px;
+  padding: 18px 20px 20px;
+  box-shadow: none;
+}
+
+.pipe + .ways {
+  margin-top: clamp(20px, 3vw, 40px);
+}
+
+/* ---------- The end of a guide ---------- */
+
+.guide-end h2 {
+  font-size: clamp(2.2rem, 1rem + 4vw, 4.6rem);
+}
+
+.guide-end .small {
+  margin-top: 1.4rem;
+}
+
+.more ul {
+  list-style: none;
+}
+
+.more li,
+.guides li {
+  border-top: 3px solid;
+  padding-block: 16px 26px;
+}
+
+.more a {
+  font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem);
+  font-weight: 750;
+  font-stretch: 108%;
+  line-height: 1.2;
+}
+
+.more p {
+  margin-top: 0.4rem;
+}
+
+.guides {
+  grid-column: 1 / -1;
+  margin-bottom: 18px;
+}
+
+.guides h2 {
+  font-size: 1.35rem;
+  font-weight: 750;
+  font-stretch: 108%;
+  letter-spacing: 0;
+}
+
+.guides ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(24px, 4vw, 56px);
+  margin-top: 16px;
+  list-style: none;
+}
+
+.guides li {
+  border-top: 2px solid rgb(238 252 248 / 0.45);
+  padding-block: 12px 8px;
+}
+
+.guides li a {
+  font-weight: 700;
+}
+
+.guides li p {
+  color: #a9c2c8;
+}
+
 /* ---------- Page not found ---------- */
 
 .lost {
@@ -1410,6 +2023,9 @@ h1 .line > span {
 /* ---------- Smaller windows ---------- */
 
 @media (max-width: 1180px) {
+  .mapping code { font-size: 0.85rem; }
+  .tools .command code,
+  .ways .command code { font-size: 0.8rem; }
   .stage { width: 620px; }
   .diver { display: none !important; }
   .plane { --fit: 0.82; }
@@ -1425,9 +2041,29 @@ h1 .line > span {
   .pair,
   .systems,
   .notes,
+  .facing,
+  .tools,
+  .ways,
+  .chores,
+  .guides ul,
   .foot .wrap {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /* A row of the tables is a small card: the two names, then the note. */
+  .mapping thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mapping,
+  .mapping caption,
+  .mapping tbody,
+  .mapping tr,
+  .mapping tbody th,
+  .mapping td { display: block; width: auto; }
+  .mapping tr { position: relative; padding: 14px 0 16px 48px; border-top: 2px solid color-mix(in srgb, currentColor 32%, transparent); }
+  .mapping tbody th,
+  .mapping td { position: static; padding: 0; border: 0; }
+  .mapping tbody th:first-child { width: auto; font-weight: 700; }
+  .mapping td:nth-child(2)::before { content: '→ '; }
+  .mapping td:nth-child(3):not(:empty) { margin-top: 6px; }
 
   .hero { padding-block: 104px 170px; }
   .hero > .wrap { gap: 90px; }
@@ -1436,6 +2072,12 @@ h1 .line > span {
   .plane { --fit: 0.62; }
   .isobaths { top: 70%; left: 50%; }
   .split .words { order: -1; }
+  .split.even .words { order: 0; }
+  .crossing .sheet { width: 94%; }
+  .fry, .fry .fish { width: 64px; }
+  .fry { margin: -14px 0 0 -32px; }
+  .fry .fish { height: 27px; }
+  .fry b { padding-inline: 7px; font-size: 0.78rem; }
   .pair > :nth-child(2) { margin-top: 28px; }
   .notes { gap: 28px; }
   .pod { width: 74px; margin: -16px 0 0 -37px; }
@@ -1447,6 +2089,11 @@ h1 .line > span {
   .plane { --fit: 0.44; }
   .hero > .wrap { gap: 64px; }
   .top nav { font-size: 0.98rem; }
+  /* The guides are in the footer too, and four links do not fit. */
+  .top .roomy { display: none; }
+  .types label span { padding-inline: 15px; min-width: 0; height: 44px; font-size: 1rem; }
+  .reach li { font-size: 0.92rem; }
+  .asks use { transform: scale(1.7); }
   .brand { font-size: 1.25rem; }
   .brand .mark { width: 34px; }
   .kinds { font-size: 1.2rem; }
@@ -1455,7 +2102,7 @@ h1 .line > span {
   .clusters { flex-direction: row-reverse; left: auto; right: 34%; translate: 9px -50%; }
   .pipe { padding-top: 60px; }
   .pipe .from, .pipe .to { top: 0; }
-  .replicas legend { float: none; width: 100%; margin: 0 0 10px; }
+  :is(.replicas, .choices) legend { float: none; width: 100%; margin: 0 0 10px; }
   .tank ul { gap: 6px; padding: 0 0 6px; }
   .tank li { border-radius: 7px; font-size: 0.82rem; }
   .tank li.open { translate: none; }
@@ -1464,6 +2111,9 @@ h1 .line > span {
 
 /* The smallest phones: the name and the links do not fit beside the mark. */
 @media (max-width: 360px) {
+  .fry, .fry .fish { width: 48px; }
+  .fry { margin-left: -24px; }
+  .fry .fish { height: 21px; }
   .top { gap: 12px; }
   .brand .mark { display: none; }
 }
@@ -1501,5 +2151,7 @@ h1 .line > span {
   .kinds .lane-of-words > span { translate: none; }
 
   .through { offset-distance: calc(var(--i) * 11% + 4%); }
+  .asks { offset-distance: calc(var(--i) * 17% + 12%); }
+  .for-batch .fish { fill-opacity: 0; }
   .two { left: 44%; }
 }

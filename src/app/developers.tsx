@@ -1,8 +1,8 @@
-import Head from 'expo-router/head';
-
 import { Fish } from '@/components/fish';
+import { Sheet } from '@/components/guide';
+import { Meta } from '@/components/meta';
 import { Button, Depth, Page } from '@/components/page';
-import { CONFIG, docsUrl, ghUrl, has } from '@/config';
+import { docsUrl, ghUrl, has } from '@/config';
 
 const MANIFEST = `{
   "id": "my-first-plugin",
@@ -34,11 +34,11 @@ const PERMISSIONS = [
 export default function DevelopersScreen() {
   return (
     <Page>
-      <Head>
-        <title>Plugin developers · Shoal</title>
-        <link rel="canonical" href={`${CONFIG.siteUrl}developers`} />
-        <meta property="og:url" content={`${CONFIG.siteUrl}developers`} />
-      </Head>
+      <Meta
+        path="developers"
+        title="Plugin developers · Shoal"
+        description="Write a plugin for Shoal: a folder with a manifest and some JavaScript. What it can add to the app, every permission it can ask for and how to run it."
+      />
 
       <section className="depth d-0 guide-top">
         <div className="wrap split">
@@ -55,13 +55,9 @@ export default function DevelopersScreen() {
               </Button>
             </div>
           </div>
-          <figure className="sheet">
-            <figcaption>plugin.json</figcaption>
-            <pre>
-              <code>{MANIFEST}</code>
-            </pre>
+          <Sheet name="plugin.json" text={MANIFEST}>
             <Fish className="gold" />
-          </figure>
+          </Sheet>
         </div>
       </section>
 
