@@ -1,12 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const GUIDES = ['/nomad-to-kubernetes', '/docker-compose-to-kubernetes', '/kind-on-windows'];
+const GUIDES = ['/nomad-to-kubernetes', '/docker-compose-to-kubernetes', '/kind-on-windows', '/lens-alternatives'];
 const PAGES = [
   { name: 'home', path: '/' },
   { name: 'developers', path: '/developers' },
   { name: 'nomad', path: '/nomad-to-kubernetes' },
   { name: 'compose', path: '/docker-compose-to-kubernetes' },
   { name: 'kind', path: '/kind-on-windows' },
+  { name: 'lens', path: '/lens-alternatives' },
   { name: 'not found', path: '/nothing-here' },
 ];
 
@@ -197,6 +198,36 @@ test('the database gets its name back', async ({ page }) => {
   await expect.poll(pipe).toBe(0);
 });
 
+test('each need brings its apps forward', async ({ page }) => {
+  await page.goto('/lens-alternatives');
+  await show(page, '.needs');
+  /** The names of the apps in full view, in the order of the tank. */
+  const forward = () =>
+    page.locator('.apps-tank li').evaluateAll((all) =>
+      all.filter((app) => getComputedStyle(app).opacity === '1').map((app) => app.textContent),
+    );
+  const labels = page.locator('.needs label');
+  await expect(labels).toHaveCount(7);
+  for (let i = 0; i < 7; i++) {
+    await labels.nth(i).click();
+    const answer = page.locator('.answers h3:visible');
+    await expect(answer).toHaveCount(1);
+    // The heading says the same apps as the tank, in any order.
+    const named = (await answer.innerText()).split(/, | or /).sort();
+    await expect.poll(async () => (await forward()).sort()).toEqual(named);
+    const touching = await page.locator('.apps-tank b').evaluateAll((names) => {
+      const boxes = names.map((name) => name.getBoundingClientRect());
+      return boxes.filter((a, i) =>
+        boxes.some((b, j) => j > i && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom),
+      ).length;
+    });
+    expect(touching, 'names on top of each other').toBe(0);
+  }
+  await page.locator('#need-lens').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.answers h3:visible')).toHaveText('Freelens, Headlamp or JET Pilot');
+});
+
 for (const [name, selector, path = '/'] of [
   ['the shoal', '.lane .fish'],
   ['the kinds of resource', '.lane-of-words span'],
@@ -205,6 +236,7 @@ for (const [name, selector, path = '/'] of [
   ['the pods in the nodes', '.fry.for-service .fish', '/nomad-to-kubernetes'],
   ['the calls to the database', '.asks', '/docker-compose-to-kubernetes'],
   ['the pods in the glass', '.pods .fish', '/kind-on-windows'],
+  ['the apps in the tank', '.apps-tank .fish', '/lens-alternatives'],
 ]) {
   test(`${name}: swims until the switch stops it`, async ({ page }) => {
     await page.goto(path);
@@ -356,5 +388,8 @@ test.describe('without JavaScript', () => {
     await page.goto('/docker-compose-to-kubernetes');
     await page.locator('.switch').click();
     await expect(page.locator('.says .found-name')).toBeVisible();
+    await page.goto('/lens-alternatives');
+    await page.locator('.needs label', { hasText: 'terminal' }).click();
+    await expect(page.locator('.answers h3:visible')).toHaveText('k9s');
   });
 });

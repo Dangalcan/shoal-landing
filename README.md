@@ -71,7 +71,8 @@ src/app/              expo-router routes
   _layout.tsx         loads the stylesheet
   index.tsx           Home
   developers.tsx      Plugin developers
-  nomad-to-kubernetes.tsx, docker-compose-to-kubernetes.tsx, kind-on-windows.tsx   the guides
+  nomad-to-kubernetes.tsx, docker-compose-to-kubernetes.tsx, kind-on-windows.tsx,
+  lens-alternatives.tsx   the guides
 src/components/       page.tsx (header, footer, depths, buttons, windows), meta.tsx (title,
                       description, canonical and share tags of one page), guide.tsx (tables, files
                       and end of a guide), pipe.tsx, fish.tsx, chart.tsx
@@ -109,6 +110,17 @@ What the guides say about other programs was checked, and goes stale:
 - Nomad: the job specification of Nomad 2.1. The examples and the numbers
   about Shoal come from the app repo at the tag in `TAG`.
 - kind: its quick start, known issues and LoadBalancer pages.
+- Lens alternatives: the page shows the day it was checked (`CHECKED`). Move
+  the date only after reading all of these again:
+  - Lens: its pricing page, the licensing questions of its docs (Lens ID, the
+    10 million dollars) and the README of `lensapp/lens`.
+  - Docker Desktop: the Kubernetes view and license pages of its docs.
+  - Freelens, JET Pilot, k9s, Podman Desktop, Rancher Desktop: README, license
+    and latest release of each repository, and the docs of the last two.
+  - Headlamp: the desktop, plugins and FAQ pages of its docs, and the README of
+    `headlamp-k8s/plugins` (which plugins come with the desktop app).
+  - OpenLens and Kubernetes Dashboard: their READMEs.
+  - What Shoal lacks: the app repo at the tag of `appVersion`.
 
 ## How it moves
 
@@ -137,7 +149,8 @@ sand. A few rules keep it honest and light:
   The download buttons point at the files of that version, and the text and
   screenshots behind `has()` appear. Read the Shoal section of each guide
   again: the Compose one has a paragraph only 0.10.0 needs, and `TAG` in the
-  Nomad one is the version its examples come from.
+  Nomad one is the version its examples come from. "When Shoal is not for you"
+  in the Lens one is a list of what the app lacks, so a release can make it false.
 - **New screenshots**: regenerate them in the app repo with
   `npm run screenshots` (see its `docs/E2E-TESTS.md`), then convert the
   `docs/images/*.png` files you need to WebP in `assets/screenshots/`.

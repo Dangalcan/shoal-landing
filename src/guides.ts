@@ -19,6 +19,11 @@ export const GUIDES = [
     name: 'kind on Windows',
     about: 'What to install, how to create a cluster and how to reach it.',
   },
+  {
+    path: '/lens-alternatives',
+    name: 'Lens alternatives',
+    about: 'Seven open source apps, and which one suits you.',
+  },
 ] as const;
 
 export type GuidePath = (typeof GUIDES)[number]['path'];

@@ -42,13 +42,13 @@ const FATES: Record<Fate, string> = {
 };
 
 /** What the three fish of a <Mapping> mean. */
-export function Legend() {
+export function Legend({ says = FATES }: { says?: Record<Fate, string> }) {
   return (
     <ul className="legend">
       {(Object.keys(FATES) as Fate[]).map((fate) => (
         <li key={fate}>
           <Fish className={`fate ${fate}`} />
-          {FATES[fate]}
+          {says[fate]}
         </li>
       ))}
     </ul>
@@ -57,20 +57,27 @@ export function Legend() {
 
 export type Row = [fate: Fate, from: ReactNode, to: ReactNode, note?: ReactNode];
 
-/** A table of what becomes what, with a fish that says how each one fares. */
+/**
+ * A table of what becomes what, with a fish that says how each one fares. A
+ * table about something else gives the fish another meaning with `says`.
+ */
 export function Mapping({
   title,
   from,
   to,
   rows,
+  says = FATES,
+  className = '',
 }: {
   title: string;
   from: string;
   to: string;
   rows: Row[];
+  says?: Record<Fate, string>;
+  className?: string;
 }) {
   return (
-    <table className="mapping">
+    <table className={`mapping ${className}`}>
       <caption>{title}</caption>
       <thead>
         <tr>
@@ -84,7 +91,7 @@ export function Mapping({
           <tr key={i}>
             <th scope="row">
               <Fish className={`fate ${fate}`} />
-              <span className="for-readers">{FATES[fate]}: </span>
+              <span className="for-readers">{says[fate]}: </span>
               {source}
             </th>
             <td>{target}</td>

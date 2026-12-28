@@ -46,6 +46,24 @@ const IMAGES = {
       <g transform="rotate(90 960 306)">${fish(960, 306, 2)}</g>
       ${fish(966, 494, 3, GOLD)}`,
   },
+  'og-lens.png': {
+    title: ['Lens', 'alternatives'],
+    text: 'Seven free and open source apps for Kubernetes',
+    // Seven apps, and one of them is yours.
+    picture:
+      tank(790, 84, 340, 462) +
+      [
+        [888, 186],
+        [1050, 214],
+        [950, 288],
+        [1056, 362],
+        [890, 386],
+        [1040, 456],
+        [910, 488],
+      ]
+        .map(([x, y], i) => (i === 2 ? fish(x, y, 3.6, GOLD) : fish(x, y, 2.3)))
+        .join(''),
+  },
   'og-kind.png': {
     title: ['kind on', 'Windows'],
     text: 'Install it, create a cluster and see what is inside',

@@ -1500,6 +1500,87 @@ code,
   display: block;
 }
 
+/* ---------- The apps in one tank ---------- */
+
+.apps-tank {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 26px 4px;
+  margin-top: 30px;
+  padding: 58px clamp(14px, 3vw, 40px) 44px;
+  list-style: none;
+  border: 7px solid color-mix(in oklab, var(--w) 45%, var(--navy));
+  border-radius: 6px 6px 24px 24px;
+  background: linear-gradient(transparent 26px, color-mix(in oklab, var(--w) 60%, var(--foam)) 26px 30px, color-mix(in oklab, var(--w) 78%, var(--navy)) 30px);
+}
+
+.apps-tank li {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  scale: 0.82;
+  opacity: 0.72;
+  transition: scale 0.6s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.3s;
+}
+
+.apps-tank li:nth-child(even) {
+  translate: 0 14px;
+}
+
+.apps-tank .fish {
+  width: 104px;
+  height: 45px;
+  color: var(--near-fish);
+  transition: color 0.3s;
+  animation: hover-in-place 2.8s calc(var(--i) * -0.9s) ease-in-out infinite alternate;
+  animation-play-state: var(--play);
+}
+
+/* Two words of a long name go one under the other, or neighbours would touch. */
+.apps-tank b {
+  max-width: 6.4em;
+  font-size: 1.05rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.needs .answers {
+  display: grid;
+}
+
+/* All in the same place, so that a longer answer does not push the page. */
+.needs .answers > div {
+  display: block;
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.needs .answers h3 {
+  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.6rem);
+}
+
+.needs:has(#need-lens:checked) .answers .for-lens,
+.needs:has(#need-mac:checked) .answers .for-mac,
+.needs:has(#need-terminal:checked) .answers .for-terminal,
+.needs:has(#need-team:checked) .answers .for-team,
+.needs:has(#need-production:checked) .answers .for-production,
+.needs:has(#need-local:checked) .answers .for-local,
+.needs:has(#need-moving:checked) .answers .for-moving {
+  visibility: visible;
+}
+
+.needs:has(#need-lens:checked) .apps-tank .for-lens,
+.needs:has(#need-mac:checked) .apps-tank .for-mac,
+.needs:has(#need-terminal:checked) .apps-tank .for-terminal,
+.needs:has(#need-team:checked) .apps-tank .for-team,
+.needs:has(#need-production:checked) .apps-tank .for-production,
+.needs:has(#need-local:checked) .apps-tank .for-local,
+.needs:has(#need-moving:checked) .apps-tank .for-moving {
+  --near-fish: var(--gold);
+  scale: 1.12;
+  opacity: 1;
+}
+
 /* ---------- What becomes what ---------- */
 
 .legend {
@@ -1586,6 +1667,16 @@ code,
   font-size: 0.95rem;
   font-weight: 650;
   white-space: nowrap;
+}
+
+.apps th:first-child { width: 22%; }
+
+.apps tbody th {
+  font-weight: 750;
+}
+
+.words.after {
+  margin-top: clamp(44px, 5vw, 72px);
 }
 
 .facing {
@@ -1896,8 +1987,8 @@ code,
 
 .guides ul {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 clamp(24px, 4vw, 56px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px clamp(24px, 3vw, 44px);
   margin-top: 16px;
   list-style: none;
 }
@@ -2028,6 +2119,7 @@ code,
   .ways .command code { font-size: 0.8rem; }
   .stage { width: 620px; }
   .diver { display: none !important; }
+  .guides ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .plane { --fit: 0.82; }
   .still { left: auto; right: 12px; bottom: 12px; }
 }
@@ -2064,11 +2156,13 @@ code,
   .mapping tbody th:first-child { width: auto; font-weight: 700; }
   .mapping td:nth-child(2)::before { content: '→ '; }
   .mapping td:nth-child(3):not(:empty) { margin-top: 6px; }
+  .apps td:nth-child(2)::before { content: none; }
 
   .hero { padding-block: 104px 170px; }
   .hero > .wrap { gap: 90px; }
   h1 { font-size: clamp(2.6rem, 12.4vw, 5.4rem); }
   .stage { width: min(100%, 620px); margin-inline: auto; }
+  .apps-tank { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .plane { --fit: 0.62; }
   .isobaths { top: 70%; left: 50%; }
   .split .words { order: -1; }
@@ -2093,6 +2187,12 @@ code,
   .top .roomy { display: none; }
   .types label span { padding-inline: 15px; min-width: 0; height: 44px; font-size: 1rem; }
   .reach li { font-size: 0.92rem; }
+  /* The answer next to the question: the tank does not fit between them. */
+  .needs { display: flex; flex-direction: column; }
+  .needs .answers { order: 1; }
+  .apps-tank { order: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 4px; padding: 48px 6px 34px; }
+  .apps-tank .fish { width: 72px; height: 31px; }
+  .apps-tank b { font-size: 0.95rem; }
   .asks use { transform: scale(1.7); }
   .brand { font-size: 1.25rem; }
   .brand .mark { width: 34px; }
