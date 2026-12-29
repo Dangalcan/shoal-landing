@@ -254,7 +254,11 @@ export default function KindScreen() {
             </p>
             <Command>winget install k3d.k3d</Command>
             <Command>k3d cluster create demo</Command>
-            <Command>k3d image import shop/web:1.0.0 --cluster demo</Command>
+            <Command>k3d image import shop/web:1.0.0 --cluster demo --mode direct</Command>
+            <p>
+              Keep <code>--mode direct</code>: without it, k3d can say that it imported the image
+              when it did not.
+            </p>
           </div>
           <div className="words">
             <h2>If you want less, or use Linux</h2>
